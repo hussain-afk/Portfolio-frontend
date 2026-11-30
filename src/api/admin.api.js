@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL =  "https://portfolio-backend-2-1i51.onrender.com/admin";
+const API_URL =  "https://portfoliobackend-seven-beta.vercel.app/admin";
   // import.meta.env.VITE_API_URL ||
   // (import.meta.env.DEV
   //   ? "http://localhost:4000/admin"
