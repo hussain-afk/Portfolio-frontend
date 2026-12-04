@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+/* eslint-disable react-refresh/only-export-components */
+import { useEffect, useMemo, useState } from "react";
 import { Box, Typography, Button, IconButton, CircularProgress } from "@mui/material";
 import {
   CloudUploadOutlined,
@@ -31,17 +32,12 @@ export const getFieldSx = (colors) => ({
 
 // Turns a chosen file into a temporary URL, so we can show a preview
 export function usePreviewUrl(file) {
-  const [url, setUrl] = useState("");
+  const url = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
 
   useEffect(() => {
-    if (!file) {
-      setUrl("");
-      return undefined;
-    }
-    const objectUrl = URL.createObjectURL(file);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
+    if (!url) return undefined;
+    return () => URL.revokeObjectURL(url);
+  }, [url]);
 
   return url;
 }
@@ -184,7 +180,7 @@ export function FileUpload({ colors, label, hint, file, onChange, required = fal
 }
 
 // Green "success" or red "error" box
-export function StatusMessage({ colors, message, onClose }) {
+export function StatusMessage({ message, onClose }) {
   if (!message) return null;
   const isError = message.type === "error";
   const tone = isError ? "#ef4444" : "#22c55e";

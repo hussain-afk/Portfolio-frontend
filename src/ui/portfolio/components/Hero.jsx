@@ -43,6 +43,16 @@ const lineIn = keyframes`
   to   { opacity: 1; transform: translateX(0); }
 `;
 
+const floatCard = keyframes`
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+`;
+
+const pulseDot = keyframes`
+  0%   { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); }
+  100% { box-shadow: 0 0 0 9px rgba(34,197,94,0); }
+`;
+
 export default function Hero({ isDark = true, data }) {
   const colors = getColors(isDark);
   const content = {
@@ -62,14 +72,17 @@ export default function Hero({ isDark = true, data }) {
       component="section"
       id="home"
       sx={{
+        position: "relative",
+        isolation: "isolate",
+        overflow: "hidden",
         scrollMarginTop: 90,
         minHeight: { xs: "auto", md: "calc(100vh - 96px)" },
         display: "flex",
         alignItems: "center",
-        py: { xs: 6, md: 8 },
+        py: { xs: 7, md: 9 },
       }}
     >
-      <Container maxWidth="lg" sx={{ px: { xs: 2.5, sm: 3 } }}>
+      <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1, px: { xs: 2.5, sm: 3 } }}>
         <Box
           sx={{
             display: "grid",
@@ -102,6 +115,8 @@ export default function Hero({ isDark = true, data }) {
                   height: 8,
                   borderRadius: "50%",
                   bgcolor: colors.success,
+                  animation: `${pulseDot} 2s ease-out infinite`,
+                  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
                 }}
               />
               {content.avalaible === false ? "Currently unavailable" : "Available for new projects"}
@@ -116,6 +131,16 @@ export default function Hero({ isDark = true, data }) {
                 lineHeight: 1.08,
                 letterSpacing: { xs: "-1.2px", md: "-2px" },
                 maxWidth: 620,
+                backgroundImage: isDark
+                  ? `linear-gradient(115deg, #f8fafc 8%, ${colors.accent} 56%, #c4b5fd 96%)`
+                  : `linear-gradient(115deg, #0f172a 6%, #1d4ed8 56%, #7c3aed 96%)`,
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                "@supports not (background-clip: text)": {
+                  color: colors.text,
+                  WebkitTextFillColor: colors.text,
+                },
               }}
             >
               {content.mainHeading || content.headline}
@@ -236,6 +261,8 @@ export default function Hero({ isDark = true, data }) {
               boxShadow: isDark
                 ? "0 24px 60px rgba(0,0,0,0.35)"
                 : "0 24px 60px rgba(15,23,42,0.10)",
+              animation: `${floatCard} 8s ease-in-out infinite`,
+              "@media (prefers-reduced-motion: reduce)": { animation: "none" },
             }}
           >
             {/* Window bar */}

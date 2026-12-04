@@ -1,17 +1,13 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_URL =  "https://portfoliobackend-seven-beta.vercel.app/admin";
-  // import.meta.env.VITE_API_URL ||
-  // (import.meta.env.DEV
-  //   ? "http://localhost:4000/admin"
-  //   : "https://portfolio-backend-2-1i51.onrender.com/admin");
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  "https://portfoliobackend-seven-beta.vercel.app/admin"
+).replace(/\/$/, "");
 
 const api = axios.create({
   baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  withCredentials: true, // Include cookies in requests
+  withCredentials: true, // Include the httpOnly auth cookie
 });
 
 const getApiError = (error, fallback) => {
@@ -20,128 +16,160 @@ const getApiError = (error, fallback) => {
   return normalized;
 };
 
-export const login = async (email, password) => {
+/* ------------------------------------------------------------------ */
+/* FormData helpers                                                     */
+/* ------------------------------------------------------------------ */
+
+const isFile = (value) =>
+  typeof File !== "undefined" &&
+  (value instanceof File || (typeof Blob !== "undefined" && value instanceof Blob));
+
+const appendValue = (formData, key, value) => {
+  if (value === undefined || value === null || value === "") return;
+
+  if (isFile(value)) {
+    formData.append(key, value);
+    return;
+  }
+
+  if (Array.isArray(value)) {
+    if (value.some(isFile)) {
+      value.forEach((item) => {
+        if (isFile(item)) formData.append(key, item);
+      });
+      return;
+    }
+    formData.append(key, JSON.stringify(value));
+    return;
+  }
+
+  if (typeof value === "object") {
+    formData.append(key, JSON.stringify(value));
+    return;
+  }
+
+  formData.append(key, value);
+};
+
+const hasFile = (data) => {
+  if (!data || typeof data !== "object" || data instanceof FormData) return false;
+  return Object.values(data).some(
+    (value) => isFile(value) || (Array.isArray(value) && value.some(isFile))
+  );
+};
+
+const toFormData = (data) => {
+  const formData = new FormData();
+  Object.entries(data).forEach(([key, value]) => appendValue(formData, key, value));
+  return formData;
+};
+
+const normalizePayload = (data) => {
+  if (!data || typeof data !== "object") return data;
+  if (data instanceof FormData) return data;
+  return hasFile(data) ? toFormData(data) : data;
+};
+
+const request = async (method, url, data, fallback) => {
   try {
-    const response = await api.post('/login', { email, password });
+    const response = await api.request({
+      method,
+      url,
+      data: normalizePayload(data),
+    });
     return response.data;
   } catch (error) {
-    throw getApiError(error, 'Login failed');
+    throw getApiError(error, fallback);
   }
 };
 
-export const getSession = async () => {
-  try {
-    const response = await api.get('/session');
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Session check failed');
-  }
-};
+/* ------------------------------------------------------------------ */
+/* Auth                                                                 */
+/* ------------------------------------------------------------------ */
 
-export const getHero = async () => {
-  try {
-    const response = await api.get('/hero');
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to fetch hero settings');
-  }
-};
+export const login = (email, password) =>
+  request("post", "/login", { email, password }, "Login failed");
 
-export const getPortfolioSections = async () => {
-  try {
-    const response = await api.get('/portfolio-sections');
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to fetch portfolio sections');
-  }
-};
+export const logout = () => request("post", "/logout", null, "Logout failed");
 
-export const updatePortfolioSections = async (sections) => {
-  try {
-    const response = await api.put('/portfolio-sections', sections);
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to update portfolio sections');
-  }
-};
+export const getSession = () => request("get", "/session", null, "Session check failed");
 
-export const updateHero = async (heroData) => {
-  try {
-    const response = await api.put('/hero', heroData);
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to update hero settings');
-  }
-};
+export const getStats = () => request("get", "/stats", null, "Failed to fetch stats");
 
-export const addProject = async (projectData) => {
-  try {
-    const response = await api.post('/add-project', projectData);
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to add project');
-  }
-};
+/* ------------------------------------------------------------------ */
+/* Hero + portfolio sections                                            */
+/* ------------------------------------------------------------------ */
 
-export const addInWorkingProject = async (projectData) => {
-  try {
-    const response = await api.post('/add-w-project', projectData);
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to add in working project');
-  }
-};
+export const getHero = () => request("get", "/hero", null, "Failed to fetch hero settings");
 
-export const addCertificate = async (certificateData) => {
-  try {
-    const response = await api.post('/add-certificate', certificateData);
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to add certificate');
-  }
-};
+export const updateHero = (heroData) =>
+  request("put", "/hero", heroData, "Failed to update hero settings");
 
-export const sendMessage = async (messageData) => {
-  try {
-    const response = await api.post('/message', messageData);
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to send message');
-  }
-};
+export const getPortfolioSections = () =>
+  request("get", "/portfolio-sections", null, "Failed to fetch portfolio sections");
 
-export const getMessages = async () => {
-  try {
-    const response = await api.get('/all-messages');
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to fetch messages');
-  }
-};
+export const updatePortfolioSections = (sections) =>
+  request("put", "/portfolio-sections", sections, "Failed to update portfolio sections");
 
-export const getProjects = async () => {
-  try {
-    const response = await api.get('/projects');
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to fetch projects');
-  }
-};
+/* ------------------------------------------------------------------ */
+/* Projects                                                             */
+/* ------------------------------------------------------------------ */
 
-export const getCertificates = async () => {
-  try {
-    const response = await api.get('/certificates');
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to fetch certificates');
-  }
-};
+export const addProject = (projectData) =>
+  request("post", "/add-project", projectData, "Failed to add project");
 
-export const getInWorkingProjects = async () => {
-  try {
-    const response = await api.get('/in-working-projects');
-    return response.data;
-  } catch (error) {
-    throw getApiError(error, 'Failed to fetch in working projects');
-  }
-};
+export const updateProject = (id, projectData) =>
+  request("put", `/projects/${id}`, projectData, "Failed to update project");
+
+export const deleteProject = (id) =>
+  request("delete", `/projects/${id}`, null, "Failed to delete project");
+
+export const getProjects = () => request("get", "/projects", null, "Failed to fetch projects");
+
+/* ------------------------------------------------------------------ */
+/* In-working projects                                                  */
+/* ------------------------------------------------------------------ */
+
+export const addInWorkingProject = (projectData) =>
+  request("post", "/add-w-project", projectData, "Failed to add in working project");
+
+export const updateInWorkingProject = (id, projectData) =>
+  request("put", `/in-working-projects/${id}`, projectData, "Failed to update in-working project");
+
+export const deleteInWorkingProject = (id) =>
+  request("delete", `/in-working-projects/${id}`, null, "Failed to delete in-working project");
+
+export const getInWorkingProjects = () =>
+  request("get", "/in-working-projects", null, "Failed to fetch in working projects");
+
+/* ------------------------------------------------------------------ */
+/* Certificates                                                         */
+/* ------------------------------------------------------------------ */
+
+export const addCertificate = (certificateData) =>
+  request("post", "/add-certificate", certificateData, "Failed to add certificate");
+
+export const updateCertificate = (id, certificateData) =>
+  request("put", `/certificates/${id}`, certificateData, "Failed to update certificate");
+
+export const deleteCertificate = (id) =>
+  request("delete", `/certificates/${id}`, null, "Failed to delete certificate");
+
+export const getCertificates = () =>
+  request("get", "/certificates", null, "Failed to fetch certificates");
+
+/* ------------------------------------------------------------------ */
+/* Messages                                                             */
+/* ------------------------------------------------------------------ */
+
+export const sendMessage = (messageData) =>
+  request("post", "/message", messageData, "Failed to send message");
+
+export const getMessages = () =>
+  request("get", "/all-messages", null, "Failed to fetch messages");
+
+export const markMessageRead = (id, read) =>
+  request("patch", `/all-messages/${id}/read`, { read }, "Failed to update message");
+
+export const deleteMessage = (id) =>
+  request("delete", `/all-messages/${id}`, null, "Failed to delete message");

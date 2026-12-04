@@ -43,6 +43,8 @@ export default function Contact({ isDark = true, data = contactData }) {
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  // Honeypot: hidden from people, tempting for bots.
+  const [company, setCompany] = useState("");
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(null);
 
@@ -51,12 +53,13 @@ export default function Contact({ isDark = true, data = contactData }) {
     setStatus(null);
     setLoading(true);
     try {
-      await handleSendMessage({ name, email, subject, message });
+      await handleSendMessage({ name, email, subject, message, company });
       setStatus({ type: "success", text: "Thanks! Your message was sent successfully." });
       setName("");
       setEmail("");
       setSubject("");
       setMessage("");
+      setCompany("");
     } catch (error) {
       setStatus({ type: "error", text: error.message || "Unable to send your message. Please try again." });
     } finally {
@@ -87,7 +90,7 @@ export default function Contact({ isDark = true, data = contactData }) {
     <Box
       component="section"
       id="contact"
-      sx={{ scrollMarginTop: 90, py: { xs: 8, md: 12 } }}
+      sx={{ position: "relative", scrollMarginTop: 90, py: { xs: 8, md: 12 } }}
     >
       <Container maxWidth="lg" sx={{ px: { xs: 2.5, sm: 3 } }}>
         <Box
@@ -204,6 +207,8 @@ export default function Contact({ isDark = true, data = contactData }) {
             component="form"
             onSubmit={handleSubmit}
             sx={{
+              position: "relative",
+              overflow: "hidden",
               p: { xs: 2.5, sm: 4 },
               borderRadius: "18px",
               background: colors.card,
@@ -222,11 +227,33 @@ export default function Contact({ isDark = true, data = contactData }) {
             {status && (
               <Typography
                 role={status.type === "error" ? "alert" : "status"}
+                aria-live="polite"
                 sx={{ mt: 2, color: status.type === "error" ? "#ef4444" : "#22c55e", fontSize: 14 }}
               >
                 {status.text}
               </Typography>
             )}
+
+            {/* Honeypot field: bots fill it, people never see it. */}
+            <Box
+              aria-hidden
+              sx={{
+                position: "absolute",
+                left: -9999,
+                width: 1,
+                height: 1,
+                overflow: "hidden",
+              }}
+            >
+              <TextField
+                name="company"
+                label="Company"
+                tabIndex={-1}
+                autoComplete="off"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+              />
+            </Box>
 
             <Box sx={{ mt: 3, display: "grid", gap: 2.25 }}>
               <Box
@@ -264,6 +291,7 @@ export default function Contact({ isDark = true, data = contactData }) {
                 label="Subject"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
+                required
                 fullWidth
                 sx={fieldSx}
               />

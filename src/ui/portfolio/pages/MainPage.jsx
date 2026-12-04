@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { Box, GlobalStyles } from "@mui/material";
 import Header from "../components/Header";
 import Hero from "../components/Hero";
+import Stats from "../components/Stats";
 import About from "../components/About";
 import InWorkingProject from "../components/InWorkingProject";
 import Projects from "../components/Projects";
@@ -13,6 +14,10 @@ import Footer from "../components/Footer";
 import Loader from "../../Loader.jsx";
 import { Context } from "../../../context/Context.jsx";
 import PortfolioSections from "../components/PortfolioSections";
+import Reveal from "../components/Reveal";
+import ScrollProgress from "../components/ScrollProgress";
+import BackToTop from "../components/BackToTop";
+import useSeo from "../../../hooks/useSeo.js";
 
 const MainPage = () => {
   // Remember the visitor's theme choice (dark by default)
@@ -35,7 +40,15 @@ const MainPage = () => {
   const colors = getColors(isDark);
 
   // `loading` is true only during the first load of projects, in-working projects and certificates
-  const { loading, hero } = useContext(Context) || {};
+  const {
+    loading,
+    hero,
+    projects,
+    certificates,
+    portfolioSections,
+  } = useContext(Context) || {};
+
+  useSeo({ hero, projects, certificates, portfolioSections });
 
   return (
     <Box
@@ -80,6 +93,8 @@ const MainPage = () => {
         }}
       />
 
+      <ScrollProgress isDark={isDark} />
+
       <Box component="a" href="#main-content" className="skip-link">
         Skip to main content
       </Box>
@@ -90,16 +105,35 @@ const MainPage = () => {
       <Header isDark={isDark} onThemeToggle={() => setIsDark((prev) => !prev)} />
 
       <main id="main-content">
-        <Hero isDark={isDark} data={hero} />
-        <About isDark={isDark} />
-        <PortfolioSections isDark={isDark} />
-        <InWorkingProject isDark={isDark} />
-        <Projects isDark={isDark} />
-        <Skills isDark={isDark} />
-        <Certifications isDark={isDark} />
-        <Contact isDark={isDark} />
+        <Reveal y={12}>
+          <Hero isDark={isDark} data={hero} />
+        </Reveal>
+        <Stats isDark={isDark} />
+        <Reveal>
+          <About isDark={isDark} />
+        </Reveal>
+        <Reveal>
+          <PortfolioSections isDark={isDark} />
+        </Reveal>
+        <Reveal>
+          <InWorkingProject isDark={isDark} />
+        </Reveal>
+        <Reveal>
+          <Projects isDark={isDark} />
+        </Reveal>
+        <Reveal>
+          <Skills isDark={isDark} />
+        </Reveal>
+        <Reveal>
+          <Certifications isDark={isDark} />
+        </Reveal>
+        <Reveal>
+          <Contact isDark={isDark} />
+        </Reveal>
         <Footer isDark={isDark} />
       </main>
+
+      <BackToTop isDark={isDark} />
     </Box>
   );
 };

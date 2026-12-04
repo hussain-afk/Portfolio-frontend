@@ -13,6 +13,7 @@ import { GitHub, OpenInNewRounded, CodeRounded } from "@mui/icons-material";
 
 import { getColors } from "../../getColors";
 import { Context } from "../../../context/Context.jsx";
+import { links } from "../../../config/config.js";
 import Carousel from "./Carousel";
 
 // Section settings
@@ -170,8 +171,9 @@ function ProjectCard({ project, index, data, colors, isDark }) {
               className="project-image"
               component="img"
               src={project.image}
-              alt=""
+              alt={`${project.title} — ${project.category} project preview`}
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               onLoad={() => setImageLoaded(true)}
               onError={() => setImageFailed(true)}
@@ -394,11 +396,15 @@ export default function Projects({ isDark = true, data = projectsData }) {
   // Supports either { projects: [...] } or { projects: { projects: [...] } }
   const contextProjects = contextValue?.projects;
 
-  const backendProjects = Array.isArray(contextProjects)
-    ? contextProjects
-    : Array.isArray(contextProjects?.projects)
-    ? contextProjects.projects
-    : [];
+  const backendProjects = useMemo(
+    () =>
+      Array.isArray(contextProjects)
+        ? contextProjects
+        : Array.isArray(contextProjects?.projects)
+        ? contextProjects.projects
+        : [],
+    [contextProjects]
+  );
 
   const colors = getColors(isDark);
 
@@ -603,6 +609,30 @@ export default function Projects({ isDark = true, data = projectsData }) {
                   />
                 ))}
               </Carousel>
+            </Box>
+
+            <Box sx={{ mt: 4, display: "flex", justifyContent: "center" }}>
+              <Button
+                component="a"
+                href={links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                startIcon={<GitHub sx={{ fontSize: 18 }} />}
+                sx={{
+                  px: 2.5,
+                  py: 1,
+                  borderRadius: "12px",
+                  fontSize: 14,
+                  fontWeight: 600,
+                  textTransform: "none",
+                  color: colors.text,
+                  border: `1px solid ${colors.border}`,
+                  "&:hover": { background: colors.hover },
+                  ...focusOutline(colors),
+                }}
+              >
+                More projects on GitHub
+              </Button>
             </Box>
           </>
         )}

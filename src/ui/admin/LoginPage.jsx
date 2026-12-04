@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Box, Typography, TextField, Button, CircularProgress } from "@mui/material";
 import { getColors } from "../getColors";
 import useAdmin from '../../hooks/useAdmin'
+import useNoIndex from "../../hooks/useNoIndex.js";
 
 export default function Login({ isDark = true }) {
   const colors = getColors(isDark);
+  useNoIndex();
 
   const { handleAdminLogin } = useAdmin();
 

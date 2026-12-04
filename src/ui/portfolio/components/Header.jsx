@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import {
   AppBar,
   Toolbar,
@@ -22,6 +22,7 @@ import {
   CloseRounded,
 } from "@mui/icons-material";
 import { getColors } from "../../getColors";
+import { Context } from "../../../context/Context.jsx";
 
 const navLinks = [
   { label: "Home", href: "#home" },
@@ -31,6 +32,7 @@ const navLinks = [
   { label: "Projects", href: "#projects" },
   { label: "Skills", href: "#skills" },
   { label: "Certificates", href: "#certifications" },
+  { label: "FAQ", href: "#faq" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -42,6 +44,14 @@ export default function Header({ isDark = true, onThemeToggle }) {
   const [active, setActive] = useState("#home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { portfolioSections } = useContext(Context) || {};
+  const hasFaq = Array.isArray(portfolioSections?.faqs) && portfolioSections.faqs.length > 0;
+
+  // Only show the FAQ link when the FAQ section actually has content.
+  const navItems = useMemo(
+    () => (hasFaq ? navLinks : navLinks.filter((item) => item.href !== "#faq")),
+    [hasFaq]
+  );
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -60,7 +70,7 @@ export default function Header({ isDark = true, onThemeToggle }) {
 
   // Highlight the section currently in view
   useEffect(() => {
-    const sections = navLinks
+    const sections = navItems
       .map(({ href }) => document.querySelector(href))
       .filter(Boolean);
 
@@ -78,7 +88,7 @@ export default function Header({ isDark = true, onThemeToggle }) {
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [navItems]);
 
   // Press Escape to close the mobile menu
   useEffect(() => {
@@ -222,7 +232,7 @@ export default function Header({ isDark = true, onThemeToggle }) {
                     aria-label="Main navigation"
                     sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
                   >
-                    {navLinks.map((item) => {
+                    {navItems.map((item) => {
                       const selected = active === item.href;
                       return (
                         <Button
@@ -355,7 +365,7 @@ export default function Header({ isDark = true, onThemeToggle }) {
                         gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
                       }}
                     >
-                      {navLinks.map((item) => {
+                      {navItems.map((item) => {
                         const selected = active === item.href;
                         return (
                           <Box

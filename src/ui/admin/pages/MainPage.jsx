@@ -10,6 +10,8 @@ import {
   ChevronRightRounded,
   TuneRounded,
   ViewListRounded,
+  Inventory2Outlined,
+  LogoutRounded,
 } from "@mui/icons-material";
 import { getColors } from "../../getColors";
 import AddProject from "../components/AddProject";
@@ -19,6 +21,9 @@ import AllMessages from "../components/AllMessages";
 import HeroSettings from "../components/HeroSettings";
 import { Context } from "../../../context/Context.jsx";
 import PortfolioSectionsSettings from "../components/PortfolioSectionsSettings";
+import ManageContent from "../components/ManageContent";
+import useAdmin from "../../../hooks/useAdmin";
+import useNoIndex from "../../../hooks/useNoIndex.js";
 
 // ---- Edit the dashboard here --------------------------------------------
 // The tabs of the page. Add a new item here to add a new tab
@@ -41,6 +46,14 @@ const TABS = [
     icon: ViewListRounded,
     title: "Manage portfolio sections",
     subtitle: "Update experience, services, testimonials and FAQ content.",
+  },
+  {
+    id: "manage",
+    group: "Manage",
+    label: "Manage content",
+    icon: Inventory2Outlined,
+    title: "Manage content",
+    subtitle: "Edit or delete projects, in-progress work and certificates.",
   },
   {
     id: "messages",
@@ -149,6 +162,8 @@ function TabButton({ tab, active, vertical, colors, onSelect }) {
 export default function AddContent({ isDark = true }) {
   const colors = getColors(isDark);
   const { hero } = useContext(Context) || {};
+  const { handleLogout } = useAdmin();
+  useNoIndex();
   const [tab, setTab] = useState("messages"); // tab shown first
 
   const current = TABS.find((item) => item.id === tab) || TABS[0];
@@ -289,28 +304,50 @@ export default function AddContent({ isDark = true }) {
               </Typography>
             </Box>
 
-            <Button
-              component="a"
-              href={PORTFOLIO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              endIcon={<OpenInNewRounded sx={{ fontSize: 17 }} />}
-              sx={{
-                px: 2,
-                py: 1,
-                borderRadius: "12px",
-                fontSize: 14,
-                fontWeight: 600,
-                textTransform: "none",
-                color: colors.text,
-                background: colors.card,
-                border: `1px solid ${colors.border}`,
-                "&:hover": { background: colors.hover },
-                "&:focus-visible": { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
-              }}
-            >
-              View portfolio
-            </Button>
+            <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+              <Button
+                component="a"
+                href={PORTFOLIO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                endIcon={<OpenInNewRounded sx={{ fontSize: 17 }} />}
+                sx={{
+                  px: 2,
+                  py: 1,
+                  borderRadius: "12px",
+                  fontSize: 14,
+                  fontWeight: 600,
+                  textTransform: "none",
+                  color: colors.text,
+                  background: colors.card,
+                  border: `1px solid ${colors.border}`,
+                  "&:hover": { background: colors.hover },
+                  "&:focus-visible": { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
+                }}
+              >
+                View portfolio
+              </Button>
+
+              <Button
+                onClick={handleLogout}
+                startIcon={<LogoutRounded sx={{ fontSize: 17 }} />}
+                sx={{
+                  px: 2,
+                  py: 1,
+                  borderRadius: "12px",
+                  fontSize: 14,
+                  fontWeight: 600,
+                  textTransform: "none",
+                  color: colors.muted,
+                  background: "transparent",
+                  border: `1px solid ${colors.border}`,
+                  "&:hover": { color: "#ef4444", background: "rgba(239,68,68,0.10)", borderColor: "rgba(239,68,68,0.35)" },
+                  "&:focus-visible": { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
+                }}
+              >
+                Log out
+              </Button>
+            </Box>
           </Box>
 
           {/* Top tab bar (phone and tablet only; desktop uses the side menu) */}
@@ -359,6 +396,15 @@ export default function AddContent({ isDark = true }) {
             sx={{ display: tab === "sections" ? "block" : "none" }}
           >
             <PortfolioSectionsSettings isDark={isDark} />
+          </Box>
+
+          <Box
+            role="tabpanel"
+            id="panel-manage"
+            aria-labelledby="tab-manage"
+            sx={{ display: tab === "manage" ? "block" : "none" }}
+          >
+            <ManageContent isDark={isDark} />
           </Box>
 
           <Box

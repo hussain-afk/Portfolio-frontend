@@ -1,8 +1,26 @@
-import { useContext } from "react";
-import { Box, Typography, Button, CircularProgress } from "@mui/material";
-import { ReplyRounded, MailOutlineRounded } from "@mui/icons-material";
+import { useContext, useState } from "react";
+import {
+  Box,
+  Typography,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+} from "@mui/material";
+import {
+  ReplyRounded,
+  MailOutlineRounded,
+  DeleteOutlineRounded,
+  MarkEmailReadOutlined,
+  MarkEmailUnreadOutlined,
+  CloseRounded,
+} from "@mui/icons-material";
 import { Context } from "../../../context/Context.jsx";
 import { getColors } from "../../getColors";
+import { deleteMessage, markMessageRead } from "../../../api/admin.api.js";
 
 // Returns a readable date, or "" if the message has no valid createdAt
 const formatDate = (value) => {
@@ -21,15 +39,49 @@ const formatDate = (value) => {
 function AllMessages({ isDark = true }) {
   const colors = getColors(isDark);
   const { messages, messagesLoading, errors, refreshMessages } = useContext(Context) || {};
+  const [busyId, setBusyId] = useState(null);
+  const [target, setTarget] = useState(null);
+  const [removing, setRemoving] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   // Newest first (if the messages have a createdAt date)
   const list = Array.isArray(messages)
     ? [...messages].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
     : [];
 
+  const toggleRead = async (item) => {
+    setBusyId(item._id);
+    setActionError("");
+    try {
+      await markMessageRead(item._id, !item.read);
+      await refreshMessages?.();
+    } catch (error) {
+      setActionError(error.message || "Unable to update the message.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!target) return;
+    setRemoving(true);
+    setActionError("");
+    try {
+      await deleteMessage(target._id);
+      await refreshMessages?.();
+      setTarget(null);
+    } catch (error) {
+      setActionError(error.message || "Unable to delete the message.");
+    } finally {
+      setRemoving(false);
+    }
+  };
+
+  const unreadCount = list.filter((item) => !item.read).length;
+
   return (
     <Box component="section" aria-labelledby="all-messages-title">
-      <Box sx={{ display: "flex", alignItems: "baseline", gap: 1.5, mb: 3 }}>
+      <Box sx={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 1.5, mb: 3 }}>
         <Typography
           id="all-messages-title"
           component="h2"
@@ -37,8 +89,16 @@ function AllMessages({ isDark = true }) {
         >
           All Messages
         </Typography>
-        <Typography sx={{ color: colors.muted, fontSize: 15 }}>({list.length})</Typography>
+        <Typography sx={{ color: colors.muted, fontSize: 15 }}>
+          ({list.length}){unreadCount > 0 ? ` · ${unreadCount} new` : ""}
+        </Typography>
       </Box>
+
+      {actionError && (
+        <Typography role="alert" sx={{ mb: 2, color: "#ef4444", fontSize: 14 }}>
+          {actionError}
+        </Typography>
+      )}
 
       {messagesLoading && list.length === 0 ? (
         <Box role="status" sx={{ display: "grid", justifyItems: "center", gap: 1.5, py: 8 }}>
@@ -79,6 +139,7 @@ function AllMessages({ isDark = true }) {
             const date = formatDate(item.createdAt);
             const initial = (item.name || "?").trim().charAt(0).toUpperCase();
             const replySubject = item.subject ? `Re: ${item.subject}` : "Re: your message";
+            const busy = busyId === item._id;
 
             return (
               <Box
@@ -88,7 +149,7 @@ function AllMessages({ isDark = true }) {
                   p: { xs: 2, sm: 3 },
                   borderRadius: "18px",
                   background: colors.card,
-                  border: `1px solid ${colors.border}`,
+                  border: `1px solid ${item.read ? colors.border : colors.accent}`,
                 }}
               >
                 {/* Sender */}
@@ -111,9 +172,27 @@ function AllMessages({ isDark = true }) {
                     {initial}
                   </Box>
                   <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography sx={{ color: colors.text, fontSize: 16, fontWeight: 700, lineHeight: 1.3 }}>
-                      {item.name}
-                    </Typography>
+                    <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
+                      <Typography sx={{ color: colors.text, fontSize: 16, fontWeight: 700, lineHeight: 1.3 }}>
+                        {item.name}
+                      </Typography>
+                      {!item.read && (
+                        <Box
+                          component="span"
+                          sx={{
+                            px: 1,
+                            py: 0.1,
+                            borderRadius: "999px",
+                            fontSize: 11,
+                            fontWeight: 700,
+                            color: "#fff",
+                            background: colors.accentSolid,
+                          }}
+                        >
+                          NEW
+                        </Box>
+                      )}
+                    </Box>
                     <Box
                       component="a"
                       href={`mailto:${item.email}`}
@@ -154,32 +233,120 @@ function AllMessages({ isDark = true }) {
                   {item.message}
                 </Typography>
 
-                {/* Reply */}
-                <Button
-                  component="a"
-                  href={`mailto:${item.email}?subject=${encodeURIComponent(replySubject)}`}
-                  startIcon={<ReplyRounded sx={{ fontSize: 18 }} />}
-                  sx={{
-                    mt: 2,
-                    px: 1.75,
-                    py: 0.7,
-                    borderRadius: "10px",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    textTransform: "none",
-                    color: colors.text,
-                    border: `1px solid ${colors.border}`,
-                    "&:hover": { background: colors.hover },
-                    "&:focus-visible": { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
-                  }}
-                >
-                  Reply
-                </Button>
+                {/* Actions */}
+                <Box sx={{ mt: 2, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
+                  <Button
+                    component="a"
+                    href={`mailto:${item.email}?subject=${encodeURIComponent(replySubject)}`}
+                    startIcon={<ReplyRounded sx={{ fontSize: 18 }} />}
+                    sx={{
+                      px: 1.75,
+                      py: 0.7,
+                      borderRadius: "10px",
+                      fontSize: 14,
+                      fontWeight: 600,
+                      textTransform: "none",
+                      color: colors.text,
+                      border: `1px solid ${colors.border}`,
+                      "&:hover": { background: colors.hover },
+                      "&:focus-visible": { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
+                    }}
+                  >
+                    Reply
+                  </Button>
+
+                  <Button
+                    onClick={() => toggleRead(item)}
+                    disabled={busy}
+                    startIcon={
+                      item.read ? (
+                        <MarkEmailUnreadOutlined sx={{ fontSize: 18 }} />
+                      ) : (
+                        <MarkEmailReadOutlined sx={{ fontSize: 18 }} />
+                      )
+                    }
+                    sx={{
+                      px: 1.75,
+                      py: 0.7,
+                      borderRadius: "10px",
+                      fontSize: 14,
+                      fontWeight: 600,
+                      textTransform: "none",
+                      color: colors.muted,
+                      border: `1px solid ${colors.border}`,
+                      "&:hover": { color: colors.text, background: colors.hover },
+                    }}
+                  >
+                    {busy ? "Updating..." : item.read ? "Mark unread" : "Mark read"}
+                  </Button>
+
+                  <IconButton
+                    aria-label={`Delete message from ${item.name}`}
+                    onClick={() => setTarget(item)}
+                    sx={{
+                      ml: "auto",
+                      color: colors.muted,
+                      "&:hover": { color: "#ef4444", background: "rgba(239,68,68,0.10)" },
+                    }}
+                  >
+                    <DeleteOutlineRounded fontSize="small" />
+                  </IconButton>
+                </Box>
               </Box>
             );
           })}
         </Box>
       )}
+
+      {/* Delete confirmation */}
+      <Dialog
+        open={Boolean(target)}
+        onClose={() => (removing ? null : setTarget(null))}
+        maxWidth="xs"
+        fullWidth
+        sx={{
+          "& .MuiDialog-paper": {
+            borderRadius: "18px",
+            color: colors.text,
+            background: colors.card,
+            backgroundImage: "none",
+            border: `1px solid ${colors.border}`,
+          },
+        }}
+      >
+        <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 18, fontWeight: 700 }}>
+          Delete this message?
+          <IconButton onClick={() => setTarget(null)} aria-label="Close" sx={{ color: colors.muted }}>
+            <CloseRounded />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ color: colors.muted, fontSize: 15, lineHeight: 1.7 }}>
+            The message from &quot;{target?.name}&quot; will be permanently removed.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setTarget(null)} disabled={removing} sx={{ color: colors.text, textTransform: "none", fontWeight: 600 }}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleDelete}
+            disabled={removing}
+            sx={{
+              px: 2.5,
+              py: 1,
+              borderRadius: "12px",
+              color: "#fff",
+              fontWeight: 600,
+              textTransform: "none",
+              background: "#dc2626",
+              "&:hover": { background: "#b91c1c" },
+            }}
+          >
+            {removing ? <CircularProgress size={20} color="inherit" /> : "Delete"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

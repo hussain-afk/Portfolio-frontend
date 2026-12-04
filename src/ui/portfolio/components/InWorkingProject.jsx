@@ -112,8 +112,9 @@ function InWorkingCard({ project, data, colors }) {
           className="working-image"
           component="img"
           src={project.image}
-          alt=""
+          alt={`${project.title} — project in progress preview`}
           loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImageFailed(true)}
           sx={{
@@ -287,13 +288,15 @@ export default function InWorkingProject({ isDark = true, data = inWorkingData }
   const { inWorkingProjects, loading = false, errors = {}, refreshData } = useContext(Context) || {};
 
   // Supports [ ... ] or { inWorkingProjects: [ ... ] }
-  const list = Array.isArray(inWorkingProjects)
-    ? inWorkingProjects
-    : Array.isArray(inWorkingProjects?.inWorkingProjects)
-    ? inWorkingProjects.inWorkingProjects
-    : [];
+  const projects = useMemo(() => {
+    const list = Array.isArray(inWorkingProjects)
+      ? inWorkingProjects
+      : Array.isArray(inWorkingProjects?.inWorkingProjects)
+      ? inWorkingProjects.inWorkingProjects
+      : [];
 
-  const projects = useMemo(() => list.map(normalizeProject), [list]);
+    return list.map(normalizeProject);
+  }, [inWorkingProjects]);
 
   if (loading && projects.length === 0) {
     return (

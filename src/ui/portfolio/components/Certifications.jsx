@@ -99,8 +99,9 @@ function CertCard({ cert, data, colors, onPreview }) {
           className="cert-image"
           component="img"
           src={cert.image}
-          alt=""
+          alt={`${cert.title} certificate from ${cert.issuer}`}
           loading="lazy"
+          decoding="async"
           onError={() => setImageFailed(true)}
           sx={{
             position: "absolute",

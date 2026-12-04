@@ -1,3 +1,4 @@
+import { useContext } from "react";
 import { Box, Container, Typography, Button } from "@mui/material";
 import {
   ArrowUpwardRounded,
@@ -6,6 +7,7 @@ import {
   MailOutlineRounded,
 } from "@mui/icons-material";
 import { getColors } from "../../getColors";
+import { Context } from "../../../context/Context.jsx";
 import { links } from '../../../config/config.js'
 
 // ======================================================================
@@ -32,6 +34,7 @@ const footerData = {
         { label: "Projects", href: "#projects" },
         { label: "Skills", href: "#skills" },
         { label: "Certificates", href: "#certifications" },
+        { label: "FAQ", href: "#faq" },
         { label: "Contact", href: "#contact" },
       ],
     },
@@ -53,6 +56,12 @@ const footerData = {
 
 export default function Footer({ isDark = true, data = footerData }) {
   const colors = getColors(isDark);
+  const { portfolioSections } = useContext(Context) || {};
+  const hasFaq = Array.isArray(portfolioSections?.faqs) && portfolioSections.faqs.length > 0;
+  const columns = data.columns.map((column) => ({
+    ...column,
+    links: column.links.filter((link) => link.href !== "#faq" || hasFaq),
+  }));
 
   const focusRing = {
     "&:focus-visible": { outline: `2px solid ${colors.accent}`, outlineOffset: 3 },
@@ -90,7 +99,7 @@ export default function Footer({ isDark = true, data = footerData }) {
             gridTemplateColumns: {
               xs: "1fr",
               sm: "repeat(2, 1fr)",
-              md: `1.6fr repeat(${data.columns.length}, 1fr)`,
+              md: `1.6fr repeat(${columns.length}, 1fr)`,
             },
             gap: { xs: 5, md: 6 },
           }}
@@ -164,7 +173,7 @@ export default function Footer({ isDark = true, data = footerData }) {
           </Box>
 
           {/* Link columns */}
-          {data.columns.map((column) => (
+          {columns.map((column) => (
             <Box component="nav" key={column.title} aria-label={column.title}>
               <Typography
                 component="h2"

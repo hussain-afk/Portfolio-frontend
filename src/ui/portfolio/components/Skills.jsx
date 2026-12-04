@@ -1,8 +1,14 @@
 import React from "react";
 import { Box, Container, Typography } from "@mui/material";
+import { keyframes } from "@mui/material/styles";
 import { CodeRounded } from "@mui/icons-material";
 import { getColors } from "../../getColors";
 import { skillIcons } from "./SkillIcons";
+
+const marquee = keyframes`
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+`;
 
 // ======================================================================
 // EDIT ONLY THIS OBJECT to customize the Skills section.
@@ -179,6 +185,65 @@ export default function Skills({ isDark = true, data = skillsData }) {
               </Box>
             );
           })}
+        </Box>
+
+        {/* A slow, decorative logo marquee. Hidden from assistive tech because
+            the same skills are already listed above. */}
+        <Box
+          aria-hidden
+          sx={{
+            mt: { xs: 5, md: 6 },
+            py: 1.75,
+            overflow: "hidden",
+            borderTop: `1px solid ${colors.border}`,
+            borderBottom: `1px solid ${colors.border}`,
+            maskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
+            WebkitMaskImage: "linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              width: "max-content",
+              gap: { xs: 3, sm: 4.5 },
+              animation: `${marquee} 32s linear infinite`,
+              "&:hover": { animationPlayState: "paused" },
+              "@media (prefers-reduced-motion: reduce)": { animation: "none", flexWrap: "wrap", width: "auto" },
+            }}
+          >
+            {[...data.skills, ...data.skills].map((skill, index) => {
+              const logoColor =
+                !skill.color || skill.color === "text" ? colors.muted : skill.color;
+
+              return (
+                <Box
+                  key={`${skill.name}-${index}`}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                    flexShrink: 0,
+                    color: colors.muted,
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    opacity: 0.9,
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "grid",
+                      placeItems: "center",
+                      color: logoColor,
+                      "& svg": { width: 22, height: 22 },
+                    }}
+                  >
+                    {renderLogo(skill)}
+                  </Box>
+                  {skill.name}
+                </Box>
+              );
+            })}
+          </Box>
         </Box>
       </Container>
     </Box>
