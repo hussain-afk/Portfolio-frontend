@@ -102,7 +102,7 @@ export default function Header({ isDark = true, onThemeToggle }) {
     px: 2.25,
     py: 1,
     borderRadius: "10px",
-    color: "#fff",
+    color: colors.highlight,
     fontSize: 14,
     fontWeight: 600,
     textTransform: "none",
@@ -149,7 +149,7 @@ export default function Header({ isDark = true, onThemeToggle }) {
                 boxShadow: scrolled
                   ? isDark
                     ? "0 8px 30px rgba(0,0,0,0.3)"
-                    : "0 8px 30px rgba(15,23,42,0.08)"
+                    : "0 8px 30px rgba(11,21,16,0.08)"
                   : "none",
                 transition: "box-shadow 200ms ease",
               }}
@@ -190,7 +190,7 @@ export default function Header({ isDark = true, onThemeToggle }) {
                       borderRadius: "11px",
                       display: "grid",
                       placeItems: "center",
-                      color: "#fff",
+                      color: colors.highlight,
                       fontSize: 18,
                       fontWeight: 700,
                       background: colors.accentSolid,

@@ -100,11 +100,16 @@ export default function About({ isDark = true, data = aboutData }) {
         <Typography
           component="h2"
           sx={{
-            color: colors.text,
             fontSize: { xs: 30, md: 40 },
             fontWeight: 800,
             letterSpacing: "-1px",
             lineHeight: 1.15,
+            backgroundImage: colors.headingGradient,
+            backgroundClip: "text",
+            WebkitBackgroundClip: "text",
+            color: "transparent",
+            WebkitTextFillColor: "transparent",
+            "@supports not (background-clip: text)": { color: colors.heading, WebkitTextFillColor: colors.heading },
           }}
         >
           {data.title}
@@ -139,9 +144,10 @@ export default function About({ isDark = true, data = aboutData }) {
             sx={{
               m: 0,
               p: { xs: 2, sm: 3 },
-              borderRadius: "18px",
-              background: colors.card,
+              borderRadius: "20px",
+              background: colors.cardGradient,
               border: `1px solid ${colors.border}`,
+              boxShadow: colors.shadowSoft,
             }}
           >
             {data.facts.map((fact, i) => (
@@ -168,7 +174,8 @@ export default function About({ isDark = true, data = aboutData }) {
                       flexShrink: 0,
                       borderRadius: "10px",
                       color: colors.accent,
-                      background: colors.hover,
+                      background: colors.accentSoft,
+                      border: `1px solid ${colors.border}`,
                       "& svg": { fontSize: 20 },
                     }}
                   >
@@ -285,7 +292,7 @@ export default function About({ isDark = true, data = aboutData }) {
                       height: 9,
                       borderRadius: "50%",
                       background: colors.accent,
-                      boxShadow: `0 0 0 4px ${colors.bg}`,
+                      boxShadow: `0 0 0 4px ${colors.accentSoft}`,
                     },
                   }}
                 >

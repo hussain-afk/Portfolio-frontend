@@ -48,7 +48,7 @@ function CertificatePreview({ colors, values, imageUrl, logoUrl }) {
         overflow: "hidden",
         aspectRatio: "4 / 3",
         borderRadius: "18px",
-        background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+        background: "linear-gradient(135deg, #0E1512 0%, #060908 100%)",
         border: `1px solid ${colors.border}`,
       }}
     >

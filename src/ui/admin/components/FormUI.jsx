@@ -250,13 +250,13 @@ export function FormActions({ colors, loading, submitLabel, onReset }) {
           px: 3,
           py: 1.1,
           borderRadius: "12px",
-          color: "#fff",
+          color: colors.highlight,
           fontSize: 15,
           fontWeight: 600,
           textTransform: "none",
           background: colors.accentSolid,
           "&:hover": { background: colors.accentSolidHover },
-          "&.Mui-disabled": { color: "rgba(255,255,255,0.7)", background: colors.accentSolid, opacity: 0.7 },
+          "&.Mui-disabled": { color: colors.highlight, background: colors.accentSolid, opacity: 0.55 },
         }}
       >
         {loading ? <CircularProgress size={20} color="inherit" /> : submitLabel}

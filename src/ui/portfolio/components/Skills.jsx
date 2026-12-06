@@ -79,11 +79,16 @@ export default function Skills({ isDark = true, data = skillsData }) {
           <Typography
             component="h2"
             sx={{
-              color: colors.text,
               fontSize: { xs: 30, md: 40 },
               fontWeight: 800,
               letterSpacing: "-1px",
               lineHeight: 1.15,
+              backgroundImage: colors.headingGradient,
+              backgroundClip: "text",
+              WebkitBackgroundClip: "text",
+              color: "transparent",
+              WebkitTextFillColor: "transparent",
+              "@supports not (background-clip: text)": { color: colors.heading, WebkitTextFillColor: colors.heading },
             }}
           >
             {data.title}
@@ -96,7 +101,7 @@ export default function Skills({ isDark = true, data = skillsData }) {
               mx: "auto",
               mt: 2,
               borderRadius: "999px",
-              background: colors.accent,
+              background: `linear-gradient(90deg, ${colors.accentSolid}, ${colors.accent}, ${colors.accentAlt})`,
             }}
           />
           {data.subtitle && (
@@ -147,12 +152,13 @@ export default function Skills({ isDark = true, data = skillsData }) {
                   py: 2,
                   textAlign: "center",
                   borderRadius: "14px",
-                  background: colors.card,
+                  background: colors.cardGradient,
                   border: `1px solid ${colors.border}`,
-                  transition: "border-color 150ms ease, transform 150ms ease",
+                  transition: "border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease",
                   "&:hover": {
-                    borderColor: colors.accent,
-                    transform: "translateY(-2px)",
+                    borderColor: colors.borderStrong,
+                    transform: "translateY(-3px)",
+                    boxShadow: colors.glow,
                   },
                   "@media (prefers-reduced-motion: reduce)": {
                     transition: "none",

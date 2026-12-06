@@ -39,7 +39,7 @@ function InWorkingPreview({ colors, values, imageUrl }) {
           aspectRatio: "16 / 10",
           display: "grid",
           placeItems: "center",
-          background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+          background: "linear-gradient(135deg, #0E1512 0%, #060908 100%)",
         }}
       >
         {imageUrl ? (

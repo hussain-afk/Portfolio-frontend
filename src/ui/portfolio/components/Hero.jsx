@@ -82,6 +82,20 @@ export default function Hero({ isDark = true, data }) {
         py: { xs: 7, md: 9 },
       }}
     >
+      {/* Ambient green light behind the hero */}
+      <Box
+        aria-hidden
+        sx={{
+          position: "absolute",
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: "none",
+          background: isDark
+            ? "radial-gradient(600px 380px at 80% 14%, rgba(43,255,136,0.09), transparent 68%)"
+            : "radial-gradient(600px 380px at 80% 14%, rgba(43,255,136,0.18), transparent 68%)",
+        }}
+      />
+
       <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1, px: { xs: 2.5, sm: 3 } }}>
         <Box
           sx={{
@@ -103,7 +117,8 @@ export default function Hero({ isDark = true, data }) {
                 py: 0.6,
                 borderRadius: "999px",
                 border: `1px solid ${colors.border}`,
-                color: colors.muted,
+                background: colors.accentSoft,
+                color: colors.text,
                 fontSize: 13,
                 fontWeight: 500,
               }}
@@ -132,8 +147,8 @@ export default function Hero({ isDark = true, data }) {
                 letterSpacing: { xs: "-1.2px", md: "-2px" },
                 maxWidth: 620,
                 backgroundImage: isDark
-                  ? `linear-gradient(115deg, #f8fafc 8%, ${colors.accent} 56%, #c4b5fd 96%)`
-                  : `linear-gradient(115deg, #0f172a 6%, #1d4ed8 56%, #7c3aed 96%)`,
+                  ? `linear-gradient(115deg, #F1F6F3 8%, ${colors.accent} 56%, #D5E0D9 96%)`
+                  : `linear-gradient(115deg, #060908 6%, #0B9A4B 56%, #12C964 96%)`,
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 WebkitTextFillColor: "transparent",
@@ -187,7 +202,7 @@ export default function Hero({ isDark = true, data }) {
                   px: 3,
                   py: 1.4,
                   borderRadius: "12px",
-                  color: "#fff",
+                  color: colors.highlight,
                   fontSize: 15,
                   fontWeight: 600,
                   textTransform: "none",
@@ -256,11 +271,9 @@ export default function Hero({ isDark = true, data }) {
               justifySelf: { xs: "stretch", md: "end" },
               borderRadius: { xs: "14px", sm: "18px" },
               overflow: "hidden",
-              background: colors.card,
+              background: colors.cardGradient,
               border: `1px solid ${colors.border}`,
-              boxShadow: isDark
-                ? "0 24px 60px rgba(0,0,0,0.35)"
-                : "0 24px 60px rgba(15,23,42,0.10)",
+              boxShadow: colors.glow,
               animation: `${floatCard} 8s ease-in-out infinite`,
               "@media (prefers-reduced-motion: reduce)": { animation: "none" },
             }}

@@ -54,7 +54,9 @@ const MainPage = () => {
     <Box
       sx={{
         minHeight: "100vh",
-        bgcolor: colors.bg,
+        background: colors.pageBg,
+        backgroundSize: colors.pageBgSize,
+        backgroundAttachment: "fixed",
         color: colors.text,
         transition: "background-color 200ms ease, color 200ms ease",
       }}
@@ -63,7 +65,7 @@ const MainPage = () => {
         styles={{
           html: { scrollBehavior: "smooth" },
           "::selection": {
-            backgroundColor: isDark ? "rgba(96,165,250,0.28)" : "rgba(37,99,235,0.18)",
+            backgroundColor: isDark ? "rgba(43,255,136,0.28)" : "rgba(18,201,100,0.18)",
           },
           "body": {
             margin: 0,
@@ -81,7 +83,7 @@ const MainPage = () => {
             paddingTop: 8,
             paddingBottom: 8,
             borderRadius: "10px",
-            color: "#fff",
+            color: colors.highlight,
             background: colors.accentSolid,
             textDecoration: "none",
             transition: "top 150ms ease",

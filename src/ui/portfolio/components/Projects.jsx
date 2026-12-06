@@ -57,11 +57,7 @@ function normalizeProject(project) {
 const tint = (isDark, strength = 1) =>
   isDark
     ? `rgba(255,255,255,${0.05 * strength})`
-    : `rgba(15,23,42,${0.045 * strength})`;
-
-// Hover par border thoda accent ki taraf jhukta hai
-const accentBorder = (colors) =>
-  `color-mix(in srgb, ${colors.accent} 45%, ${colors.border})`;
+    : `rgba(11,21,16,${0.045 * strength})`;
 
 const focusOutline = (colors) => ({
   "&:focus-visible": { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
@@ -76,7 +72,7 @@ const buttonSx = (primary, colors) => ({
   fontSize: 13,
   fontWeight: 600,
   textTransform: "none",
-  color: primary ? "#fff" : colors.text,
+  color: primary ? colors.highlight : colors.text,
   background: primary ? colors.accentSolid : "transparent",
   border: `1px solid ${primary ? colors.accentSolid : colors.border}`,
   "&:hover": { background: primary ? colors.accentSolidHover : colors.hover },
@@ -96,28 +92,35 @@ function ProjectCard({ project, index, data, colors, isDark }) {
   const shownTech = project.tech.slice(0, data.maxTechChips);
   const hiddenCount = project.tech.length - shownTech.length;
 
-  const surface =
-    colors.card || colors.surface || (isDark ? "rgba(255,255,255,0.03)" : "#ffffff");
+  const surface = colors.cardGradient || colors.card || colors.surface;
 
   const chipSx = {
-    height: 24,
+    height: 23,
     color: colors.muted,
-    background: tint(isDark),
+    background: colors.hover,
     border: `1px solid ${colors.border}`,
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: 500,
-    borderRadius: "7px",
+    borderRadius: "6px",
   };
 
-  const glass = {
-    color: "#fff",
-    background: "rgba(15,23,42,0.6)",
-    border: "1px solid rgba(255,255,255,0.18)",
-    backdropFilter: "blur(8px)",
-    WebkitBackdropFilter: "blur(8px)",
-    borderRadius: "999px",
-    fontSize: 12,
+  // Chhoti glass pill — image ke upar, dono themes mein readable
+  const pill = {
+    position: "absolute",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 0.5,
+    px: 1,
+    py: 0.3,
+    borderRadius: "7px",
+    fontSize: 11.5,
     fontWeight: 600,
+    letterSpacing: "0.01em",
+    color: isDark ? "#F1F6F3" : "#0B1510",
+    background: isDark ? "rgba(6,9,8,0.68)" : "rgba(255,255,255,0.88)",
+    border: `1px solid ${isDark ? "rgba(255,255,255,0.14)" : "rgba(8,20,14,0.10)"}`,
+    backdropFilter: "blur(10px)",
+    WebkitBackdropFilter: "blur(10px)",
   };
 
   return (
@@ -131,15 +134,15 @@ function ProjectCard({ project, index, data, colors, isDark }) {
         borderRadius: "18px",
         background: surface,
         border: `1px solid ${colors.border}`,
-        transition: "transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease",
+        boxShadow: colors.shadowSoft,
+        transition: "transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease",
         "&:hover": {
-          transform: "translateY(-4px)",
-          borderColor: accentBorder(colors),
-          boxShadow: isDark
-            ? "0 20px 44px rgba(0,0,0,0.42)"
-            : "0 16px 36px rgba(15,23,42,0.13)",
+          transform: "translateY(-3px)",
+          borderColor: colors.borderStrong,
+          boxShadow: colors.glow,
         },
-        "&:hover .project-image": { transform: "scale(1.05)" },
+        "&:focus-within": { borderColor: colors.borderStrong },
+        "&:hover .project-image": { transform: "scale(1.03)" },
         "@media (prefers-reduced-motion: reduce)": {
           transition: "none",
           "&:hover": { transform: "none" },
@@ -151,10 +154,10 @@ function ProjectCard({ project, index, data, colors, isDark }) {
       <Box
         sx={{
           position: "relative",
-          aspectRatio: "16 / 9",
+          aspectRatio: "16 / 10",
           overflow: "hidden",
           flexShrink: 0,
-          background: tint(isDark, 1.2),
+          background: isDark ? "#0A110E" : "#EDF2EF",
           borderBottom: `1px solid ${colors.border}`,
         }}
       >
@@ -183,7 +186,7 @@ function ProjectCard({ project, index, data, colors, isDark }) {
                 objectFit: "cover",
                 display: "block",
                 opacity: imageLoaded ? 1 : 0,
-                transition: "transform 500ms ease, opacity 400ms ease",
+                transition: "transform 450ms ease, opacity 350ms ease",
               }}
             />
           </>
@@ -195,27 +198,33 @@ function ProjectCard({ project, index, data, colors, isDark }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: colors.muted,
-              opacity: 0.45,
+              color: colors.accent,
+              opacity: 0.35,
             }}
           >
-            <CodeRounded sx={{ fontSize: 56 }} />
+            <CodeRounded sx={{ fontSize: 52 }} />
           </Box>
         )}
 
-        {/* Upar halka gradient, taake pills har image par padhi jayen */}
+        {/* Halka bottom scrim — image ko card ke saath blend karta hai */}
         <Box
           aria-hidden
           sx={{
             position: "absolute",
             inset: 0,
             pointerEvents: "none",
-            background:
-              "linear-gradient(to bottom, rgba(2,6,23,0.38) 0%, rgba(2,6,23,0) 42%)",
+            background: isDark
+              ? "linear-gradient(to top, rgba(6,9,8,0.34) 0%, rgba(6,9,8,0) 38%)"
+              : "linear-gradient(to top, rgba(8,20,14,0.10) 0%, rgba(8,20,14,0) 38%)",
           }}
         />
 
-        <Box component="span" sx={{ ...glass, position: "absolute", top: 12, left: 12, px: 1.25, py: 0.4 }}>
+        <Box component="span" sx={{ ...pill, top: 12, left: 12 }}>
+          <Box
+            aria-hidden
+            component="span"
+            sx={{ width: 5, height: 5, borderRadius: "50%", background: colors.accent }}
+          />
           {project.category}
         </Box>
 
@@ -223,13 +232,14 @@ function ProjectCard({ project, index, data, colors, isDark }) {
           component="span"
           aria-hidden
           sx={{
-            ...glass,
-            position: "absolute",
+            ...pill,
             top: 12,
             right: 12,
-            px: 1,
-            py: 0.4,
+            px: 0.85,
+            color: isDark ? "#B9C8BF" : "#4A5C51",
             fontVariantNumeric: "tabular-nums",
+            fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+            letterSpacing: "0.04em",
           }}
         >
           {String(index + 1).padStart(2, "0")}
@@ -241,11 +251,15 @@ function ProjectCard({ project, index, data, colors, isDark }) {
         <Typography
           component="h3"
           sx={{
-            color: colors.text,
-            fontSize: 19,
+            color: colors.heading,
+            fontSize: { xs: 17, sm: 18 },
             fontWeight: 700,
-            lineHeight: 1.3,
+            lineHeight: 1.32,
             letterSpacing: "-0.2px",
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
           }}
         >
           {project.title}
@@ -257,10 +271,10 @@ function ProjectCard({ project, index, data, colors, isDark }) {
             sx={{
               mt: 0.75,
               color: colors.muted,
-              fontSize: 14,
-              lineHeight: 1.65,
+              fontSize: 13.5,
+              lineHeight: 1.62,
               display: "-webkit-box",
-              WebkitLineClamp: 3,
+              WebkitLineClamp: 2,
               WebkitBoxOrient: "vertical",
               overflow: "hidden",
             }}
@@ -270,7 +284,7 @@ function ProjectCard({ project, index, data, colors, isDark }) {
         )}
 
         {shownTech.length > 0 && (
-          <Box sx={{ mt: 1.75, display: "flex", flexWrap: "wrap", gap: 0.75 }}>
+          <Box sx={{ mt: 1.5, display: "flex", flexWrap: "wrap", gap: 0.6 }}>
             {shownTech.map((technology, i) => (
               <Chip key={`${technology}-${i}`} label={technology} size="small" sx={chipSx} />
             ))}
@@ -282,7 +296,7 @@ function ProjectCard({ project, index, data, colors, isDark }) {
           <Box
             sx={{
               mt: "auto",
-              pt: 2.25,
+              pt: 2,
               display: "flex",
               flexWrap: "wrap",
               gap: 1,
@@ -294,7 +308,7 @@ function ProjectCard({ project, index, data, colors, isDark }) {
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                endIcon={<OpenInNewRounded sx={{ fontSize: 15 }} />}
+                endIcon={<OpenInNewRounded sx={{ fontSize: 14 }} />}
                 aria-label={`${project.title}: ${data.liveLabel}`}
                 sx={buttonSx(true, colors)}
               >
@@ -308,7 +322,7 @@ function ProjectCard({ project, index, data, colors, isDark }) {
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                startIcon={<GitHub sx={{ fontSize: 17 }} />}
+                startIcon={<GitHub sx={{ fontSize: 16 }} />}
                 aria-label={`${project.title}: ${data.sourceLabel}`}
                 sx={buttonSx(!project.liveUrl, colors)}
               >
@@ -327,6 +341,13 @@ function ProjectCard({ project, index, data, colors, isDark }) {
 /* ------------------------------------------------------------------ */
 
 function ProjectSkeletons({ colors, isDark }) {
+  const sk = {
+    bgcolor: colors.hover,
+    "&::after": {
+      background: `linear-gradient(90deg, transparent, ${colors.accentSoft}, transparent)`,
+    },
+  };
+
   return (
     <Box
       role="status"
@@ -341,22 +362,27 @@ function ProjectSkeletons({ colors, isDark }) {
       {[0, 1, 2].map((key) => (
         <Box
           key={key}
+          aria-hidden
           sx={{
             display: { xs: key === 0 ? "block" : "none", sm: key < 2 ? "block" : "none", md: "block" },
             overflow: "hidden",
             borderRadius: "18px",
             border: `1px solid ${colors.border}`,
-            background: tint(isDark, 0.6),
+            background: colors.cardGradient,
+            boxShadow: colors.shadowSoft,
           }}
         >
-          <Skeleton variant="rectangular" animation="wave" sx={{ aspectRatio: "16 / 9", width: "100%", height: "auto" }} />
+          <Box sx={{ position: "relative", aspectRatio: "16 / 10", width: "100%", background: isDark ? "#0A110E" : "#EDF2EF" }}>
+            <Skeleton variant="rectangular" animation="wave" sx={{ width: "100%", height: "100%", ...sk }} />
+            <Skeleton variant="rounded" animation="wave" width={72} height={22} sx={{ position: "absolute", top: 12, left: 12, ...sk }} />
+          </Box>
           <Box sx={{ p: 2.5 }}>
-            <Skeleton animation="wave" width="65%" height={28} />
-            <Skeleton animation="wave" width="100%" />
-            <Skeleton animation="wave" width="80%" />
+            <Skeleton animation="wave" width="65%" height={26} sx={{ ...sk, borderRadius: "8px" }} />
+            <Skeleton animation="wave" width="100%" height={16} sx={{ mt: 1, ...sk, borderRadius: "6px" }} />
+            <Skeleton animation="wave" width="80%" height={16} sx={{ ...sk, borderRadius: "6px" }} />
             <Box sx={{ display: "flex", gap: 1, mt: 2 }}>
-              <Skeleton animation="wave" variant="rounded" width={64} height={24} />
-              <Skeleton animation="wave" variant="rounded" width={64} height={24} />
+              <Skeleton animation="wave" variant="rounded" width={64} height={24} sx={sk} />
+              <Skeleton animation="wave" variant="rounded" width={64} height={24} sx={sk} />
             </Box>
           </Box>
         </Box>
@@ -492,11 +518,16 @@ export default function Projects({ isDark = true, data = projectsData }) {
             <Typography
               component="h2"
               sx={{
-                color: colors.text,
                 fontSize: { xs: 30, md: 40 },
                 fontWeight: 800,
                 letterSpacing: "-1px",
                 lineHeight: 1.15,
+                backgroundImage: colors.headingGradient,
+                backgroundClip: "text",
+                WebkitBackgroundClip: "text",
+                color: "transparent",
+                WebkitTextFillColor: "transparent",
+                "@supports not (background-clip: text)": { color: colors.heading, WebkitTextFillColor: colors.heading },
               }}
             >
               {sectionData.title}
@@ -562,12 +593,12 @@ export default function Projects({ isDark = true, data = projectsData }) {
                         fontSize: 14,
                         fontWeight: 600,
                         textTransform: "none",
-                        color: selected ? "#fff" : colors.muted,
+                        color: selected ? colors.highlight : colors.muted,
                         background: selected ? colors.accentSolid : "transparent",
                         border: `1px solid ${selected ? colors.accentSolid : colors.border}`,
                         "&:hover": {
                           background: selected ? colors.accentSolidHover : colors.hover,
-                          color: selected ? "#fff" : colors.text,
+                          color: selected ? colors.highlight : colors.text,
                         },
                         ...focusOutline(colors),
                       }}
@@ -583,7 +614,7 @@ export default function Projects({ isDark = true, data = projectsData }) {
                           fontWeight: 700,
                           lineHeight: "20px",
                           textAlign: "center",
-                          color: selected ? "#fff" : colors.muted,
+                          color: selected ? colors.highlight : colors.muted,
                           background: selected ? "rgba(255,255,255,0.22)" : tint(isDark, 1.4),
                         }}
                       >

@@ -39,11 +39,19 @@ const AdminProtectedRoute = ({ children }) => {
     return children
 }
 
+const storedIsDark = () => {
+    try {
+        return localStorage.getItem('theme') !== 'light'
+    } catch {
+        return true
+    }
+}
+
 const Routing = () => {
     return (
         <ErrorBoundary>
             <ScrollToTop />
-            <Suspense fallback={<Loader />}>
+            <Suspense fallback={<Loader isDark={storedIsDark()} />}>
                 <Routes>
                     <Route path="/" element={<MainPortfolioPage />} />
                     <Route path="/admin/login" element={<AdminLoginPage />} />

@@ -7,7 +7,7 @@ import {
   CodeRounded,
 } from "@mui/icons-material";
 import { Context } from "../../../context/Context.jsx";
-import { getColors } from "../../getColors";
+import { getColors, palette } from "../../getColors";
 import site from "../../../config/site.js";
 
 const useCountUp = (target, active) => {
@@ -44,6 +44,7 @@ const useCountUp = (target, active) => {
 function StatItem({ item, active, colors, isDark, showDivider }) {
   const value = useCountUp(item.value, active);
   const Icon = item.icon;
+  const tone = item.tone || colors.accent;
 
   return (
     <Box
@@ -67,8 +68,9 @@ function StatItem({ item, active, colors, isDark, showDivider }) {
           height: 44,
           flexShrink: 0,
           borderRadius: "12px",
-          color: colors.accent,
-          background: isDark ? "rgba(96,165,250,0.10)" : "rgba(37,99,235,0.08)",
+          color: tone,
+          background: `${tone}${isDark ? "1F" : "24"}`,
+          border: `1px solid ${isDark ? "rgba(213,224,217,0.12)" : "rgba(11,21,16,0.08)"}`,
           "& svg": { fontSize: 22 },
         }}
       >
@@ -78,12 +80,17 @@ function StatItem({ item, active, colors, isDark, showDivider }) {
         <Typography
           component="p"
           sx={{
-            color: colors.text,
             fontSize: { xs: 24, sm: 28 },
             fontWeight: 800,
             lineHeight: 1.05,
             letterSpacing: "-0.8px",
             fontVariantNumeric: "tabular-nums",
+            backgroundImage: `linear-gradient(100deg, ${colors.text} 15%, ${tone} 100%)`,
+            backgroundClip: "text",
+            WebkitBackgroundClip: "text",
+            color: "transparent",
+            WebkitTextFillColor: "transparent",
+            "@supports not (background-clip: text)": { color: colors.text, WebkitTextFillColor: colors.text },
           }}
         >
           {value}
@@ -123,11 +130,15 @@ export default function Stats({ isDark = true }) {
     return () => observer.disconnect();
   }, [active]);
 
+  const tones = isDark
+    ? [palette.mint, palette.pale, palette.emerald, palette.paper]
+    : [palette.pine, palette.emerald, "#0F7A3E", palette.ink];
+
   const stats = [
-    { label: "Projects shipped", value: projects.length, suffix: "+", icon: RocketLaunchRounded },
-    { label: "Certifications", value: certificates.length, suffix: "", icon: WorkspacePremiumOutlined },
-    { label: "In progress", value: inWorkingProjects.length, suffix: "", icon: ConstructionOutlined },
-    { label: "Technologies", value: site.technologies.length, suffix: "+", icon: CodeRounded },
+    { label: "Projects shipped", value: projects.length, suffix: "+", icon: RocketLaunchRounded, tone: tones[0] },
+    { label: "Certifications", value: certificates.length, suffix: "", icon: WorkspacePremiumOutlined, tone: tones[1] },
+    { label: "In progress", value: inWorkingProjects.length, suffix: "", icon: ConstructionOutlined, tone: tones[2] },
+    { label: "Technologies", value: site.technologies.length, suffix: "+", icon: CodeRounded, tone: tones[3] },
   ];
 
   return (
@@ -140,12 +151,10 @@ export default function Stats({ isDark = true }) {
           sx={{
             display: "grid",
             gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(4, 1fr)" },
-            borderRadius: "20px",
-            background: colors.card,
+            borderRadius: "22px",
+            background: colors.cardGradient,
             border: `1px solid ${colors.border}`,
-            boxShadow: isDark
-              ? "0 18px 48px rgba(0,0,0,0.24)"
-              : "0 18px 48px rgba(15,23,42,0.07)",
+            boxShadow: colors.shadow,
             overflow: "hidden",
           }}
         >

@@ -122,7 +122,7 @@ function TabButton({ tab, active, vertical, colors, onSelect }) {
         fontWeight: 600,
         textAlign: "left",
         whiteSpace: "nowrap",
-        color: vertical ? (active ? colors.text : colors.muted) : active ? "#fff" : colors.muted,
+        color: vertical ? (active ? colors.text : colors.muted) : active ? colors.highlight : colors.muted,
         background: vertical
           ? active
             ? colors.hover
@@ -132,7 +132,7 @@ function TabButton({ tab, active, vertical, colors, onSelect }) {
           : "transparent",
         transition: "background 200ms ease, color 200ms ease",
         "&:hover": {
-          color: vertical || active ? (vertical ? colors.text : "#fff") : colors.text,
+          color: vertical || active ? (vertical ? colors.text : colors.highlight) : colors.text,
           background: vertical ? colors.hover : active ? colors.accentSolid : "transparent",
         },
         "&:focus-visible": { outline: `2px solid ${colors.accent}`, outlineOffset: 2 },
@@ -207,7 +207,7 @@ export default function AddContent({ isDark = true }) {
                 height: 44,
                 flexShrink: 0,
                 borderRadius: "12px",
-                color: "#fff",
+                color: colors.highlight,
                 background: colors.accentSolid,
               }}
             >

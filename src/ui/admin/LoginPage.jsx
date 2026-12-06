@@ -114,7 +114,7 @@ export default function Login({ isDark = true }) {
               mt: 0.5,
               py: 1.4,
               borderRadius: "12px",
-              color: "#fff",
+              color: colors.highlight,
               fontSize: 15,
               fontWeight: 600,
               textTransform: "none",

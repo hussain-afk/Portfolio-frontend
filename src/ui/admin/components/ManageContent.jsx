@@ -252,14 +252,14 @@ export default function ManageContent({ isDark = true }) {
                 px: 2,
                 py: 0.9,
                 borderRadius: "999px",
-                color: active ? "#fff" : colors.muted,
+                color: active ? colors.highlight : colors.muted,
                 fontWeight: 600,
                 fontSize: 13.5,
                 textTransform: "none",
                 background: active ? colors.accentSolid : "transparent",
                 border: `1px solid ${active ? colors.accentSolid : colors.border}`,
                 "&:hover": {
-                  color: active ? "#fff" : colors.text,
+                  color: active ? colors.highlight : colors.text,
                   background: active ? colors.accentSolidHover : colors.hover,
                 },
               }}
@@ -276,7 +276,7 @@ export default function ManageContent({ isDark = true }) {
                   fontWeight: 700,
                   lineHeight: "20px",
                   textAlign: "center",
-                  color: active ? "#fff" : colors.muted,
+                  color: active ? colors.highlight : colors.muted,
                   background: active ? "rgba(255,255,255,0.22)" : colors.hover,
                 }}
               >
@@ -469,7 +469,7 @@ export default function ManageContent({ isDark = true }) {
                   px: 2.5,
                   py: 1,
                   borderRadius: "12px",
-                  color: "#fff",
+                  color: colors.highlight,
                   fontWeight: 600,
                   textTransform: "none",
                   background: colors.accentSolid,

@@ -185,7 +185,7 @@ function AllMessages({ isDark = true }) {
                             borderRadius: "999px",
                             fontSize: 11,
                             fontWeight: 700,
-                            color: "#fff",
+                            color: colors.highlight,
                             background: colors.accentSolid,
                           }}
                         >

@@ -103,7 +103,7 @@ export default function HeroSettings({ isDark = true }) {
             px: 2.5,
             py: 1.2,
             borderRadius: "12px",
-            color: "#fff",
+            color: colors.highlight,
             textTransform: "none",
             background: colors.accentSolid,
             "&:hover": { background: colors.accentSolidHover },

@@ -106,11 +106,16 @@ export default function Contact({ isDark = true, data = contactData }) {
             <Typography
               component="h2"
               sx={{
-                color: colors.text,
                 fontSize: { xs: 30, md: 40 },
                 fontWeight: 800,
                 letterSpacing: "-1px",
                 lineHeight: 1.15,
+                backgroundImage: colors.headingGradient,
+                backgroundClip: "text",
+                WebkitBackgroundClip: "text",
+                color: "transparent",
+                WebkitTextFillColor: "transparent",
+                "@supports not (background-clip: text)": { color: colors.heading, WebkitTextFillColor: colors.heading },
               }}
             >
               {data.title}
@@ -139,12 +144,12 @@ export default function Contact({ isDark = true, data = contactData }) {
                     gap: 1.75,
                     p: 1.75,
                     textDecoration: "none",
-                    borderRadius: "14px",
-                    background: colors.card,
+                    borderRadius: "16px",
+                    background: colors.cardGradient,
                     border: `1px solid ${colors.border}`,
-                    transition: "border-color 150ms ease",
+                    transition: "border-color 150ms ease, box-shadow 150ms ease",
                     ...(item.href && {
-                      "&:hover": { borderColor: colors.accent },
+                      "&:hover": { borderColor: colors.borderStrong, boxShadow: colors.shadowSoft },
                       ...focusRing,
                     }),
                   }}
@@ -159,7 +164,8 @@ export default function Contact({ isDark = true, data = contactData }) {
                       flexShrink: 0,
                       borderRadius: "11px",
                       color: colors.accent,
-                      background: colors.hover,
+                      background: colors.accentSoft,
+                      border: `1px solid ${colors.border}`,
                       "& svg": { fontSize: 20 },
                     }}
                   >
@@ -210,9 +216,10 @@ export default function Contact({ isDark = true, data = contactData }) {
               position: "relative",
               overflow: "hidden",
               p: { xs: 2.5, sm: 4 },
-              borderRadius: "18px",
-              background: colors.card,
+              borderRadius: "22px",
+              background: colors.cardGradient,
               border: `1px solid ${colors.border}`,
+              boxShadow: colors.shadow,
             }}
           >
             <Typography
@@ -315,7 +322,7 @@ export default function Contact({ isDark = true, data = contactData }) {
                 sx={{
                   py: 1.3,
                   borderRadius: "12px",
-                  color: "#fff",
+                  color: colors.highlight,
                   fontSize: 15,
                   fontWeight: 600,
                   textTransform: "none",

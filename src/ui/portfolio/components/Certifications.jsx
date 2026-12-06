@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogContent,
   IconButton,
-  CircularProgress,
+  Skeleton,
 } from "@mui/material";
 import {
   WorkspacePremiumOutlined,
@@ -53,116 +53,115 @@ function normalizeCertificate(cert) {
   };
 }
 
-function CertCard({ cert, data, colors, onPreview }) {
+function CertCard({ cert, data, colors, isDark, onPreview }) {
   const [imageFailed, setImageFailed] = useState(false);
   const hasImage = Boolean(cert.image) && !imageFailed;
   const shownSkills = (cert.skills || []).slice(0, data.maxSkillChips);
   const hiddenCount = (cert.skills || []).length - shownSkills.length;
 
-  const overlayButtonSx = {
+  const actionSx = {
     px: 1.5,
-    py: 0.65,
+    py: 0.7,
     minWidth: 0,
-    borderRadius: "10px",
-    fontSize: 13,
+    borderRadius: "9px",
+    fontSize: 12.5,
     fontWeight: 600,
     textTransform: "none",
-    color: "#fff",
-    border: "1px solid rgba(255,255,255,0.35)",
-    background: "rgba(255,255,255,0.08)",
-    "&:hover": { background: "rgba(255,255,255,0.2)" },
-    "&:focus-visible": { outline: "2px solid #fff", outlineOffset: 2 },
+  };
+
+  const chipSx = {
+    height: 22,
+    color: colors.muted,
+    background: colors.hover,
+    border: `1px solid ${colors.border}`,
+    fontSize: 11.5,
+    fontWeight: 500,
+    borderRadius: "6px",
   };
 
   return (
     <Box
       component="article"
       sx={{
-        position: "relative",
-        isolation: "isolate",
         display: "flex",
         flexDirection: "column",
+        height: "100%",
         overflow: "hidden",
-        aspectRatio: { xs: "5 / 4", sm: "4 / 3" },
         borderRadius: "18px",
-        background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+        background: colors.cardGradient,
         border: `1px solid ${colors.border}`,
-        "&:hover .cert-image": { transform: "scale(1.04)" },
-        "&:hover .cert-overlay, &:focus-within .cert-overlay": { opacity: 0.88 },
+        boxShadow: colors.shadowSoft,
+        transition: "transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease",
+        "&:hover": {
+          transform: "translateY(-3px)",
+          borderColor: colors.borderStrong,
+          boxShadow: colors.glow,
+        },
+        "&:focus-within": { borderColor: colors.borderStrong },
+        "&:hover .cert-image": { transform: "scale(1.025)" },
         "@media (prefers-reduced-motion: reduce)": {
+          transition: "none",
+          "&:hover": { transform: "none" },
           "&:hover .cert-image": { transform: "none" },
         },
       }}
     >
-      {hasImage ? (
-        <Box
-          className="cert-image"
-          component="img"
-          src={cert.image}
-          alt={`${cert.title} certificate from ${cert.issuer}`}
-          loading="lazy"
-          decoding="async"
-          onError={() => setImageFailed(true)}
-          sx={{
-            position: "absolute",
-            inset: 0,
-            zIndex: -2,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            transition: "transform 400ms ease",
-          }}
-        />
-      ) : (
-        <WorkspacePremiumOutlined
-          aria-hidden
-          sx={{
-            position: "absolute",
-            top: -18,
-            right: -18,
-            zIndex: -2,
-            fontSize: 190,
-            color: "rgba(255,255,255,0.07)",
-          }}
-        />
-      )}
-
-      <Box
-        className="cert-overlay"
-        aria-hidden
-        sx={{
-          position: "absolute",
-          inset: 0,
-          zIndex: -1,
-          background:
-            "linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.66) 55%, rgba(0,0,0,0.5) 100%)",
-          transition: "opacity 250ms ease",
-        }}
-      />
-
+      {/* Certificate preview — shown in full, like a document */}
       <Box
         sx={{
-          flex: 1,
+          position: "relative",
+          flexShrink: 0,
+          aspectRatio: "16 / 10",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          gap: 2,
-          p: { xs: 2, sm: 2.5 },
-          color: "#fff",
+          alignItems: "center",
+          justifyContent: "center",
+          p: { xs: 1.5, sm: 2 },
+          overflow: "hidden",
+          background: isDark
+            ? "radial-gradient(circle at 82% 0%, rgba(43,255,136,0.08), transparent 58%), #0A110E"
+            : "#F1F5F2",
+          borderBottom: `1px solid ${colors.border}`,
         }}
       >
+        {hasImage ? (
+          <Box
+            className="cert-image"
+            component="img"
+            src={cert.image}
+            alt={`${cert.title} certificate from ${cert.issuer}`}
+            loading="lazy"
+            decoding="async"
+            onError={() => setImageFailed(true)}
+            sx={{
+              display: "block",
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              borderRadius: "6px",
+              boxShadow: isDark ? "0 10px 28px rgba(0,0,0,0.35)" : "0 10px 24px rgba(8,20,14,0.10)",
+              transition: "transform 350ms ease",
+            }}
+          />
+        ) : (
+          <WorkspacePremiumOutlined aria-hidden sx={{ fontSize: 56, color: colors.accent, opacity: 0.75 }} />
+        )}
+      </Box>
+
+      {/* Details */}
+      <Box sx={{ flex: 1, display: "flex", flexDirection: "column", p: { xs: 2, sm: 2.5 } }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
           {cert.logo && (
             <Box
               sx={{
                 display: "grid",
                 placeItems: "center",
-                width: 38,
-                height: 38,
+                width: 34,
+                height: 34,
                 flexShrink: 0,
-                p: 0.5,
-                borderRadius: "10px",
+                p: 0.4,
+                borderRadius: "9px",
                 background: "#fff",
+                border: `1px solid ${colors.border}`,
               }}
             >
               <Box
@@ -175,102 +174,155 @@ function CertCard({ cert, data, colors, onPreview }) {
             </Box>
           )}
           <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>
+            <Typography noWrap sx={{ color: colors.text, fontSize: 13.5, fontWeight: 700, lineHeight: 1.3 }}>
               {cert.issuer}
             </Typography>
-            <Typography sx={{ fontSize: 12.5, color: "rgba(255,255,255,0.78)" }}>
+            <Typography noWrap sx={{ color: colors.muted, fontSize: 12 }}>
               {cert.date}
               {cert.expires ? ` · Expires ${cert.expires}` : ""}
             </Typography>
           </Box>
         </Box>
 
-        <Box>
+        <Typography
+          component="h3"
+          title={cert.title}
+          sx={{
+            mt: 1.5,
+            color: colors.heading,
+            fontSize: { xs: 17, sm: 18 },
+            fontWeight: 700,
+            lineHeight: 1.32,
+            letterSpacing: "-0.2px",
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
+            overflow: "hidden",
+          }}
+        >
+          {cert.title}
+        </Typography>
+
+        {cert.credentialId && (
           <Typography
-            component="h3"
-            title={cert.title}
+            noWrap
             sx={{
-              fontSize: { xs: 17, sm: 18 },
-              fontWeight: 700,
-              lineHeight: 1.3,
-              letterSpacing: "-0.2px",
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
+              mt: 0.75,
+              color: colors.subtle,
+              fontSize: 11,
+              letterSpacing: "0.02em",
+              fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
             }}
           >
-            {cert.title}
+            ID: {cert.credentialId}
           </Typography>
+        )}
 
-          {cert.credentialId && (
-            <Typography sx={{ mt: 0.5, fontSize: 12.5, color: "rgba(255,255,255,0.78)" }}>
-              Credential ID: {cert.credentialId}
-            </Typography>
-          )}
+        {shownSkills.length > 0 && (
+          <Box sx={{ mt: 1.25, display: "flex", flexWrap: "wrap", gap: 0.6 }}>
+            {shownSkills.map((skill, index) => (
+              <Chip key={`${skill}-${index}`} label={skill} size="small" sx={chipSx} />
+            ))}
+            {hiddenCount > 0 && <Chip label={`+${hiddenCount}`} size="small" sx={chipSx} />}
+          </Box>
+        )}
 
-          {shownSkills.length > 0 && (
-            <Box sx={{ mt: 1.25, display: "flex", flexWrap: "wrap", gap: 0.6 }}>
-              {shownSkills.map((skill, index) => (
-                <Chip
-                  key={`${skill}-${index}`}
-                  label={skill}
-                  size="small"
-                  sx={{
-                    height: 22,
-                    color: "#fff",
-                    background: "rgba(255,255,255,0.16)",
-                    fontSize: 11.5,
-                    fontWeight: 500,
-                    borderRadius: "7px",
-                  }}
-                />
-              ))}
-              {hiddenCount > 0 && (
-                <Chip
-                  label={`+${hiddenCount}`}
-                  size="small"
-                  sx={{
-                    height: 22,
-                    color: "#fff",
-                    background: "rgba(255,255,255,0.16)",
-                    fontSize: 11.5,
-                    borderRadius: "7px",
-                  }}
-                />
-              )}
-            </Box>
-          )}
-
-          {(hasImage || cert.credentialUrl) && (
-            <Box sx={{ mt: 1.75, display: "flex", flexWrap: "wrap", gap: 1 }}>
-              {hasImage && (
-                <Button
-                  onClick={() => onPreview(cert)}
-                  startIcon={<VisibilityOutlined sx={{ fontSize: 17 }} />}
-                  aria-label={`${data.viewLabel}: ${cert.title}`}
-                  sx={overlayButtonSx}
-                >
-                  {data.viewLabel}
-                </Button>
-              )}
-              {cert.credentialUrl && (
-                <Button
-                  component="a"
-                  href={cert.credentialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  endIcon={<OpenInNewRounded sx={{ fontSize: 15 }} />}
-                  aria-label={`${data.verifyLabel} credential for ${cert.title}`}
-                  sx={overlayButtonSx}
-                >
-                  {data.verifyLabel}
-                </Button>
-              )}
-            </Box>
-          )}
-        </Box>
+        {(hasImage || cert.credentialUrl) && (
+          <Box sx={{ mt: "auto", pt: 2, display: "flex", flexWrap: "wrap", gap: 1 }}>
+            {hasImage && (
+              <Button
+                onClick={() => onPreview(cert)}
+                startIcon={<VisibilityOutlined sx={{ fontSize: 16 }} />}
+                aria-label={`${data.viewLabel}: ${cert.title}`}
+                sx={{
+                  ...actionSx,
+                  color: colors.highlight,
+                  background: colors.accentSolid,
+                  "&:hover": { background: colors.accentSolidHover },
+                }}
+              >
+                {data.viewLabel}
+              </Button>
+            )}
+            {cert.credentialUrl && (
+              <Button
+                component="a"
+                href={cert.credentialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                endIcon={<OpenInNewRounded sx={{ fontSize: 14 }} />}
+                aria-label={`${data.verifyLabel} credential for ${cert.title}`}
+                sx={{
+                  ...actionSx,
+                  color: colors.text,
+                  background: colors.hover,
+                  border: `1px solid ${colors.border}`,
+                  "&:hover": { borderColor: colors.borderStrong, background: colors.hover },
+                }}
+              >
+                {data.verifyLabel}
+              </Button>
+            )}
+          </Box>
+        )}
       </Box>
+    </Box>
+  );
+}
+
+function CertSkeletons({ colors, isDark }) {
+  const sk = {
+    bgcolor: colors.hover,
+    borderRadius: "8px",
+    "&::after": {
+      background: `linear-gradient(90deg, transparent, ${colors.accentSoft}, transparent)`,
+    },
+  };
+
+  return (
+    <Box
+      role="status"
+      aria-label="Loading certifications"
+      sx={{
+        mt: { xs: 5, md: 6 },
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)", lg: "repeat(3, 1fr)" },
+        gap: 3,
+      }}
+    >
+      {[0, 1, 2].map((index) => (
+        <Box
+          key={index}
+          aria-hidden
+          sx={{
+            display: { xs: index === 0 ? "block" : "none", md: index < 2 ? "block" : "none", lg: "block" },
+            overflow: "hidden",
+            borderRadius: "18px",
+            background: colors.cardGradient,
+            border: `1px solid ${colors.border}`,
+            boxShadow: colors.shadowSoft,
+          }}
+        >
+          <Box sx={{ position: "relative", aspectRatio: "16 / 10", background: isDark ? "#0A110E" : "#F1F5F2" }}>
+            <Skeleton variant="rectangular" animation="wave" sx={{ width: "100%", height: "100%", ...sk, borderRadius: 0 }} />
+          </Box>
+          <Box sx={{ p: 2.5 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+              <Skeleton variant="rounded" width={34} height={34} sx={sk} />
+              <Box sx={{ flex: 1 }}>
+                <Skeleton width="55%" height={16} sx={sk} />
+                <Skeleton width="40%" height={12} sx={sk} />
+              </Box>
+            </Box>
+            <Skeleton width="85%" height={22} sx={{ mt: 1.75, ...sk }} />
+            <Skeleton width="60%" height={22} sx={sk} />
+            <Box sx={{ mt: 1.5, display: "flex", gap: 1 }}>
+              <Skeleton variant="rounded" width={52} height={22} sx={sk} />
+              <Skeleton variant="rounded" width={52} height={22} sx={sk} />
+            </Box>
+          </Box>
+        </Box>
+      ))}
     </Box>
   );
 }
@@ -303,7 +355,18 @@ export default function Certifications({ isDark = true, data = certificationsDat
       <Container maxWidth="lg" sx={{ px: { xs: 2.5, sm: 3 } }}>
         <Typography
           component="h2"
-          sx={{ color: colors.text, fontSize: { xs: 30, md: 40 }, fontWeight: 800, letterSpacing: "-1px", lineHeight: 1.15 }}
+          sx={{
+            fontSize: { xs: 30, md: 40 },
+            fontWeight: 800,
+            letterSpacing: "-1px",
+            lineHeight: 1.15,
+            backgroundImage: colors.headingGradient,
+            backgroundClip: "text",
+            WebkitBackgroundClip: "text",
+            color: "transparent",
+            WebkitTextFillColor: "transparent",
+            "@supports not (background-clip: text)": { color: colors.heading, WebkitTextFillColor: colors.heading },
+          }}
         >
           {sectionData.title}
         </Typography>
@@ -312,10 +375,7 @@ export default function Certifications({ isDark = true, data = certificationsDat
         </Typography>
 
         {loading && contextCertificates.length === 0 ? (
-          <Box role="status" sx={{ mt: 5, py: 8, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2 }}>
-            <CircularProgress size={34} sx={{ color: colors.accent }} />
-            <Typography sx={{ color: colors.muted, fontSize: 14 }}>Loading certificates...</Typography>
-          </Box>
+          <CertSkeletons colors={colors} isDark={isDark} />
         ) : error && contextCertificates.length === 0 ? (
           <Box sx={{ mt: 5, py: 8, display: "flex", flexDirection: "column", alignItems: "center", gap: 2, textAlign: "center" }}>
             <Typography sx={{ color: colors.muted }}>{error}</Typography>
@@ -339,6 +399,7 @@ export default function Certifications({ isDark = true, data = certificationsDat
                   cert={cert}
                   data={sectionData}
                   colors={colors}
+                  isDark={isDark}
                   onPreview={setPreview}
                 />
               ))}

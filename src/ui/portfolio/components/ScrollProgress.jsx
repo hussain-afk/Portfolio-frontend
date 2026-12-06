@@ -54,7 +54,7 @@ export default function ScrollProgress({ isDark = true }) {
         sx={{
           width: `${progress}%`,
           height: "100%",
-          background: `linear-gradient(90deg, ${colors.accentSolid}, ${colors.accent}, #a78bfa)`,
+          background: `linear-gradient(90deg, ${colors.accentSolid}, ${colors.accent}, ${colors.accentAlt})`,
           boxShadow: `0 0 12px ${colors.accent}66`,
           transition: "width 80ms linear",
           "@media (prefers-reduced-motion: reduce)": { transition: "none" },

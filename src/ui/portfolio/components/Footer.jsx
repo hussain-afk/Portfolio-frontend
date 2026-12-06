@@ -86,8 +86,10 @@ export default function Footer({ isDark = true, data = footerData }) {
       component="footer"
       sx={{
         mt: { xs: 4, md: 8 },
-        borderTop: `1px solid ${colors.border}`,
-        background: colors.card,
+        borderTop: `1px solid ${colors.borderStrong}`,
+        background: isDark
+          ? "linear-gradient(180deg, rgba(18,27,23,0.55) 0%, rgba(6,9,8,0.95) 100%)"
+          : "linear-gradient(180deg, #F1F6F3 0%, #EAF1EC 100%)",
       }}
     >
       <Container maxWidth="lg" sx={{ px: { xs: 2.5, sm: 3 } }}>
@@ -127,7 +129,7 @@ export default function Footer({ isDark = true, data = footerData }) {
                   borderRadius: "11px",
                   display: "grid",
                   placeItems: "center",
-                  color: "#fff",
+                  color: colors.highlight,
                   fontSize: 18,
                   fontWeight: 700,
                   background: colors.accentSolid,

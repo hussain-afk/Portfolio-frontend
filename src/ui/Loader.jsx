@@ -28,21 +28,21 @@ const spin = keyframes`
 
 const breathe = keyframes`
   0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.06); }
+  50%      { transform: scale(1.035); }
 `;
 
 const slide = keyframes`
   0%   { transform: translateX(-110%); }
-  100% { transform: translateX(260%); }
+  100% { transform: translateX(280%); }
 `;
 
 const bounce = keyframes`
-  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
-  40%           { transform: translateY(-4px); opacity: 1; }
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+  40%           { transform: translateY(-3px); opacity: 1; }
 `;
 
 const fadeUp = keyframes`
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 `;
 
@@ -58,7 +58,7 @@ export default function Loader({ loading = true, isDark = true, minDuration = 60
 
   const [mounted, setMounted] = useState(true); // is the screen on the page?
   const [leaving, setLeaving] = useState(false); // is it fading out?
-  const [avatarFailed, setAvatarFailed] = useState(false); // photo could not load: show "H" instead
+  const [avatarFailed, setAvatarFailed] = useState(false); // photo could not load: show initials
   const startedAt = useRef(0);
 
   // Show while loading. When loading ends: wait for the minimum time, fade out, then remove.
@@ -102,82 +102,94 @@ export default function Loader({ loading = true, isDark = true, minDuration = 60
         display: "grid",
         placeItems: "center",
         overflow: "hidden",
-        bgcolor: colors.bg,
+        background: colors.bg,
         color: colors.text,
         opacity: leaving ? 0 : 1,
         pointerEvents: leaving ? "none" : "auto",
         transition: `opacity ${FADE_MS}ms ease`,
       }}
     >
-      {/* Soft glow behind the logo */}
+      {/* Green ambient light */}
       <Box
         aria-hidden
         sx={{
           position: "absolute",
-          width: { xs: 260, sm: 380 },
-          height: { xs: 260, sm: 380 },
-          borderRadius: "50%",
-          background: colors.accentSolid,
-          opacity: isDark ? 0.14 : 0.1,
-          filter: "blur(90px)",
+          inset: 0,
           pointerEvents: "none",
+          background: isDark
+            ? "radial-gradient(600px 420px at 50% 16%, rgba(43,255,136,0.10), transparent 68%)"
+            : "radial-gradient(600px 420px at 50% 16%, rgba(43,255,136,0.16), transparent 68%)",
+        }}
+      />
+
+      {/* Fine grid, faded at the edges */}
+      <Box
+        aria-hidden
+        sx={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          opacity: 0.5,
+          backgroundImage: `linear-gradient(${colors.border} 1px, transparent 1px), linear-gradient(90deg, ${colors.border} 1px, transparent 1px)`,
+          backgroundSize: "72px 72px",
+          maskImage: "radial-gradient(circle at 50% 42%, #000 0%, transparent 72%)",
+          WebkitMaskImage: "radial-gradient(circle at 50% 42%, #000 0%, transparent 72%)",
         }}
       />
 
       <Box
         sx={{
           position: "relative",
+          zIndex: 1,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           textAlign: "center",
           px: 3,
+          animation: `${fadeUp} 600ms ease both`,
+          ...still,
         }}
       >
-        {/* Photo with a spinning ring around it */}
-        <Box sx={{ position: "relative", width: 112, height: 112, display: "grid", placeItems: "center" }}>
+        {/* Avatar tile with a rotating green edge */}
+        <Box sx={{ position: "relative", width: 112, height: 112, display: "grid", placeItems: "center", mb: 3.5 }}>
           <Box
-            component="svg"
-            viewBox="0 0 104 104"
             aria-hidden
-            sx={{ position: "absolute", inset: 0, width: "100%", height: "100%", animation: `${spin} 1.4s linear infinite`, ...still }}
-          >
-            {/* grey track */}
-            <circle cx="52" cy="52" r="48" fill="none" stroke={colors.border} strokeWidth="3" />
-            {/* coloured arc that runs around the track */}
-            <circle
-              cx="52"
-              cy="52"
-              r="48"
-              fill="none"
-              stroke={colors.accent}
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeDasharray="90 212"
-            />
-          </Box>
+            sx={{
+              position: "absolute",
+              inset: -3,
+              borderRadius: "31px",
+              padding: "2px",
+              background: `conic-gradient(from 0deg, transparent 0 38%, ${colors.accent} 55%, ${colors.accentAlt} 68%, transparent 80%)`,
+              WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+              WebkitMaskComposite: "xor",
+              maskComposite: "exclude",
+              animation: `${spin} 3s linear infinite`,
+              ...still,
+            }}
+          />
 
-          {/* The circle that holds the photo. overflow hidden + cover = the photo always fills it */}
           <Box
             aria-hidden
             sx={{
               display: "grid",
               placeItems: "center",
-              width: 84,
-              height: 84,
+              width: 96,
+              height: 96,
               overflow: "hidden",
-              borderRadius: "50%", // use "24px" here for a rounded square instead
-              color: "#fff",
-              fontSize: 34,
+              borderRadius: "26px",
+              color: colors.accent,
+              fontSize: 30,
               fontWeight: 800,
-              background: colors.accentSolid,
-              boxShadow: isDark ? "0 12px 32px rgba(0,0,0,0.4)" : "0 12px 32px rgba(15,23,42,0.18)",
-              animation: `${breathe} 2s ease-in-out infinite`,
+              letterSpacing: "-1px",
+              background: colors.cardGradient,
+              border: `1px solid ${colors.border}`,
+              boxShadow: colors.glow,
+              animation: `${breathe} 2.4s ease-in-out infinite`,
               ...still,
             }}
           >
             {avatarFailed ? (
-              "H"
+              "MH"
             ) : (
               <Box
                 component="img"
@@ -191,7 +203,7 @@ export default function Loader({ loading = true, isDark = true, minDuration = 60
                   width: "100%",
                   height: "100%",
                   objectFit: "cover",
-                  objectPosition: "center top", // keeps the face in view if the photo is tall
+                  objectPosition: "center top",
                   userSelect: "none",
                 }}
               />
@@ -199,84 +211,102 @@ export default function Loader({ loading = true, isDark = true, minDuration = 60
           </Box>
         </Box>
 
-        {/* Name */}
+        {/* Wordmark */}
         <Typography
           sx={{
-            mt: 3.5,
-            fontSize: 22,
-            fontWeight: 700,
-            letterSpacing: "-0.4px",
-            animation: `${fadeUp} 600ms ease both`,
-            animationDelay: "150ms",
-            ...still,
+            fontSize: { xs: 25, sm: 29 },
+            fontWeight: 800,
+            letterSpacing: "-0.8px",
+            backgroundImage: colors.headingGradient,
+            backgroundClip: "text",
+            WebkitBackgroundClip: "text",
+            color: "transparent",
+            WebkitTextFillColor: "transparent",
+            "@supports not (background-clip: text)": { color: colors.heading, WebkitTextFillColor: colors.heading },
           }}
         >
-          MHM
-          <Box component="span" sx={{ color: colors.accent }}>
-            .dev
-          </Box>
+          MHM.dev
         </Typography>
 
-        {/* Message with three bouncing dots */}
-        <Box
+        <Typography
           sx={{
             mt: 0.75,
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
             color: colors.muted,
-            fontSize: 14,
-            animation: `${fadeUp} 600ms ease both`,
-            animationDelay: "300ms",
-            ...still,
+            fontSize: 11.5,
+            fontWeight: 600,
+            letterSpacing: "0.26em",
+            textTransform: "uppercase",
           }}
         >
-          Loading portfolio
-          <Box aria-hidden sx={{ display: "flex", gap: 0.5 }}>
-            {[0, 1, 2].map((i) => (
+          Full-stack developer
+        </Typography>
+
+        {/* Progress */}
+        <Box sx={{ mt: 4.5, width: { xs: 210, sm: 250 } }}>
+          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.1 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.9, color: colors.muted, fontSize: 12.5 }}>
               <Box
-                key={i}
+                aria-hidden
                 sx={{
-                  width: 4,
-                  height: 4,
+                  width: 5,
+                  height: 5,
                   borderRadius: "50%",
-                  bgcolor: colors.muted,
+                  bgcolor: colors.accent,
                   animation: `${bounce} 1.2s ease-in-out infinite`,
-                  animationDelay: `${i * 160}ms`,
                   ...still,
                 }}
               />
-            ))}
+              Loading portfolio
+            </Box>
+            <Box component="span" sx={{ color: colors.subtle, fontSize: 11.5 }}>
+              Please wait
+            </Box>
+          </Box>
+
+          <Box
+            aria-hidden
+            sx={{
+              position: "relative",
+              height: 4,
+              overflow: "hidden",
+              borderRadius: "999px",
+              bgcolor: colors.hover,
+            }}
+          >
+            <Box
+              sx={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                height: "100%",
+                width: "38%",
+                borderRadius: "999px",
+                background: `linear-gradient(90deg, ${colors.accentSolid}, ${colors.accent}, ${colors.accentAlt})`,
+                animation: `${slide} 1.4s ease-in-out infinite`,
+                ...still,
+              }}
+            />
           </Box>
         </Box>
+      </Box>
 
-        {/* Thin progress bar (keeps sliding until the page is ready) */}
-        <Box
-          aria-hidden
-          sx={{
-            mt: 3,
-            position: "relative",
-            width: 140,
-            height: 3,
-            overflow: "hidden",
-            borderRadius: "999px",
-            bgcolor: colors.border,
-          }}
-        >
-          <Box
-            sx={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              height: "100%",
-              width: "40%",
-              borderRadius: "999px",
-              background: colors.accentSolid,
-              animation: `${slide} 1.3s ease-in-out infinite`,
-              ...still,
-            }}
-          />
-        </Box>
+      {/* Decorative footer line */}
+      <Box
+        aria-hidden
+        sx={{
+          position: "absolute",
+          bottom: { xs: 18, sm: 26 },
+          left: 0,
+          right: 0,
+          textAlign: "center",
+          color: colors.subtle,
+          fontSize: 10.5,
+          fontWeight: 600,
+          letterSpacing: "0.24em",
+          textTransform: "uppercase",
+        }}
+      >
+        Design · Code · Deliver
       </Box>
 
       {/* Text for screen readers only */}

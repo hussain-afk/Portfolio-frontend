@@ -211,7 +211,7 @@ export default function PortfolioSectionsSettings({ isDark = true }) {
           type="submit"
           disabled={saving}
           startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <SaveRounded />}
-          sx={{ justifySelf: "start", px: 2.5, py: 1.2, borderRadius: "12px", color: "#fff", textTransform: "none", background: colors.accentSolid, "&:hover": { background: colors.accentSolidHover } }}
+          sx={{ justifySelf: "start", px: 2.5, py: 1.2, borderRadius: "12px", color: colors.highlight, textTransform: "none", background: colors.accentSolid, "&:hover": { background: colors.accentSolidHover } }}
         >
           {saving ? "Saving..." : "Save sections"}
         </Button>
