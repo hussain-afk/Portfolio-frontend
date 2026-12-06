@@ -1,14 +1,5 @@
-// Single source of truth for portfolio colors.
-// Use getColors(isDark) in any component (Header, Hero, About, Projects...).
-//
-// Theme: "Neon Grid" — near-black forest surface, soft grid lines and a
-// single electric-green accent (same visual language as hashirbuilds.com).
-//   #060908 (ink)   #0E1512 (forest)  #121B17 (moss)
-//   #2BFF88 (mint)  #12C964 (emerald) #0B9A4B (pine)
-//   #9DFFC8 (pale)  #F1F6F3 (paper)   #93A39A (slate)
-
 export const palette = {
-  ink: "#060908",
+  ink: "#000000",
   forest: "#0E1512",
   moss: "#121B17",
   mint: "#2BFF88",
@@ -27,7 +18,7 @@ export const getColors = (isDark) => ({
   card: isDark ? palette.forest : "#FFFFFF",
   cardAlt: isDark ? palette.moss : "#F2F7F3",
   cardGradient: isDark
-    ? "linear-gradient(160deg, #121B17 0%, #0E1512 100%)"
+    ? "linear-gradient(160deg, #121614 0%, #0e1311 100%)"
     : "linear-gradient(160deg, #FFFFFF 0%, #F6FAF7 100%)",
 
   /* ---------- type ---------- */
@@ -62,12 +53,12 @@ export const getColors = (isDark) => ({
     : "0 0 0 1px rgba(11, 154, 75, 0.16), 0 18px 45px rgba(8, 20, 14, 0.10)",
   pageBg: isDark
     ? `radial-gradient(760px 460px at 84% -10%, rgba(43, 255, 136, 0.085), transparent 70%),
-       linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-       linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+       linear-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+       linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
        ${palette.ink}`
-    : `radial-gradient(760px 460px at 84% -10%, rgba(43, 255, 136, 0.12), transparent 70%),
-       linear-gradient(rgba(8, 20, 14, 0.03) 1px, transparent 1px),
-       linear-gradient(90deg, rgba(8, 20, 14, 0.03) 1px, transparent 1px),
+    : `radial-gradient(760px 460px at 84% -10%, rgba(43, 255, 135, 0.27), transparent 70%),
+       linear-gradient(rgba(8, 20, 14, 0.12) 1px, transparent 1px),
+       linear-gradient(90deg, rgba(8, 20, 14, 0.17) 1px, transparent 1px),
        #F5F8F6`,
   pageBgSize: "auto, 64px 64px, 64px 64px, auto",
 
