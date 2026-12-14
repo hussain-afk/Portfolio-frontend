@@ -1,28 +1,80 @@
-# Search engine crawlers
+# ---- Normal search engines ----
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin/
-
-# Block common junk paths from being crawled
 Disallow: /api/
-Disallow: /*?*
+Disallow: /_vercel/
 
-# AI crawlers are welcome to read the public portfolio
+# ---- AI crawlers: blocked (they crawl endlessly and eat data transfer) ----
 User-agent: GPTBot
-Allow: /
+Disallow: /
 
 User-agent: ChatGPT-User
-Allow: /
+Disallow: /
 
-User-agent: Google-Extended
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
+User-agent: OAI-SearchBot
+Disallow: /
 
 User-agent: ClaudeBot
-Allow: /
+Disallow: /
 
-# Sitemap
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: Perplexity-User
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: ImagesiftBot
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: Omgilibot
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+# ---- Sitemap ----
 Sitemap: https://muhammadhussainmemon.vercel.app/sitemap.xml
