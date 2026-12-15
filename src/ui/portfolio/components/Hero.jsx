@@ -218,7 +218,7 @@ export default function Hero({ isDark = true, data }) {
               <Button
                 component="a"
                 href={resume}
-                download
+                download="Muhammad-Hussain-Memon-Resume.pdf"
                 startIcon={<DownloadRounded />}
                 sx={{
                   px: 3,

@@ -13,7 +13,7 @@ export const site = {
   longDescription:
     "I'm Muhammad Hussain Memon, a Full Stack MERN Developer from Karachi, Pakistan. I build responsive, high-performance web applications with React.js, Material UI, Node.js, Express.js and MongoDB — from clean interfaces to secure REST APIs.",
   email: "hussainkadir245@gmail.com",
-  phone: "+92 368044668",
+  phone: "+92 336 8044668",
   location: {
     city: "Karachi",
     region: "Sindh",
