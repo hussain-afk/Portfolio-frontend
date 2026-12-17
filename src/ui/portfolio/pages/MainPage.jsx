@@ -17,6 +17,7 @@ import PortfolioSections from "../components/PortfolioSections";
 import Reveal from "../components/Reveal";
 import ScrollProgress from "../components/ScrollProgress";
 import BackToTop from "../components/BackToTop";
+import WarningBanner from "../components/WarningBanner";
 import useSeo from "../../../hooks/useSeo.js";
 
 const MainPage = () => {
@@ -107,6 +108,7 @@ const MainPage = () => {
       <Header isDark={isDark} onThemeToggle={() => setIsDark((prev) => !prev)} />
 
       <main id="main-content">
+        <WarningBanner isDark={isDark} />
         <Reveal y={12}>
           <Hero isDark={isDark} data={hero} />
         </Reveal>

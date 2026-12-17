@@ -2,7 +2,7 @@ import axios from "axios";
 
 const API_URL = (
   import.meta.env.VITE_API_URL ||
-  "https://portfoliobackend-seven-beta.vercel.app/admin"
+  "https://mhmdev-portfolio-backend.vercel.app/admin"
 ).replace(/\/$/, "");
 
 const api = axios.create({
@@ -173,3 +173,24 @@ export const markMessageRead = (id, read) =>
 
 export const deleteMessage = (id) =>
   request("delete", `/all-messages/${id}`, null, "Failed to delete message");
+
+/* ------------------------------------------------------------------ */
+/* Warnings / announcements                                             */
+/* ------------------------------------------------------------------ */
+
+// Public: only active warnings (shown on the portfolio)
+export const getPublicWarnings = () =>
+  request("get", "/warnings", null, "Failed to fetch warnings");
+
+// Admin: every warning, including hidden ones
+export const getWarningMessages = () =>
+  request("get", "/all-warnings", null, "Failed to fetch warning messages");
+
+export const addWarningMessage = (messageData) =>
+  request("post", "/add-warning", messageData, "Failed to add warning message");
+
+export const updateWarningMessage = (id, messageData) =>
+  request("put", `/update-warning/${id}`, messageData, "Failed to update warning message");
+
+export const deleteWarningMessage = (id) =>
+  request("delete", `/delete-warning/${id}`, null, "Failed to delete warning message");

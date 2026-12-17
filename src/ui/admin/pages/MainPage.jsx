@@ -12,6 +12,7 @@ import {
   ViewListRounded,
   Inventory2Outlined,
   LogoutRounded,
+  CampaignRounded,
 } from "@mui/icons-material";
 import { getColors } from "../../getColors";
 import AddProject from "../components/AddProject";
@@ -22,6 +23,7 @@ import HeroSettings from "../components/HeroSettings";
 import { Context } from "../../../context/Context.jsx";
 import PortfolioSectionsSettings from "../components/PortfolioSectionsSettings";
 import ManageContent from "../components/ManageContent";
+import WarningMessages from "../components/WarningMessages";
 import useAdmin from "../../../hooks/useAdmin";
 import useNoIndex from "../../../hooks/useNoIndex.js";
 
@@ -54,6 +56,14 @@ const TABS = [
     icon: Inventory2Outlined,
     title: "Manage content",
     subtitle: "Edit or delete projects, in-progress work and certificates.",
+  },
+  {
+    id: "warnings",
+    group: "Manage",
+    label: "Warning banner",
+    icon: CampaignRounded,
+    title: "Warning banner",
+    subtitle: "Publish or hide an important notice that every visitor sees on your portfolio.",
   },
   {
     id: "messages",
@@ -405,6 +415,15 @@ export default function AddContent({ isDark = true }) {
             sx={{ display: tab === "manage" ? "block" : "none" }}
           >
             <ManageContent isDark={isDark} />
+          </Box>
+
+          <Box
+            role="tabpanel"
+            id="panel-warnings"
+            aria-labelledby="tab-warnings"
+            sx={{ display: tab === "warnings" ? "block" : "none" }}
+          >
+            <WarningMessages isDark={isDark} />
           </Box>
 
           <Box

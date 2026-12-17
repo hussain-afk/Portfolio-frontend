@@ -16,6 +16,7 @@ import {
   getHero,
   getSession,
   getPortfolioSections,
+  getPublicWarnings,
 } from "../api/admin.api.js";
 
 // Save this file as context/Context.jsx (the same place as before).
@@ -45,12 +46,13 @@ const RESOURCES = {
     label: "In Working Projects",
   },
   certificates: { api: getCertificates, key: "certificates", label: "Certificates" },
+  warnings: { api: getPublicWarnings, key: "warnings", label: "Warnings" },
   messages: { api: getMessages, key: "messages", label: "Messages" },
 };
 
 // Lists that every visitor can see. They load when the app opens.
 // (Messages are NOT here: they are private and only load for a logged-in user.)
-const PUBLIC = ["hero", "portfolioSections", "projects", "inWorkingProjects", "certificates"];
+const PUBLIC = ["hero", "portfolioSections", "projects", "inWorkingProjects", "certificates", "warnings"];
 
 // { projects: null, inWorkingProjects: null, ... }  (one empty slot per list)
 const EMPTY_ERRORS = Object.fromEntries(Object.keys(RESOURCES).map((name) => [name, null]));
@@ -125,6 +127,7 @@ const ContextProvider = ({ children }) => {
   });
   const [inWorkingProjects, setInWorkingProjects] = useState([]);
   const [certificates, setCertificates] = useState([]);
+  const [warnings, setWarnings] = useState([]);
   const [messages, setMessages] = useState([]);
 
   const [loading, setLoading] = useState(true); // first load of the public lists
@@ -154,6 +157,7 @@ const ContextProvider = ({ children }) => {
       portfolioSections: setPortfolioSections,
       inWorkingProjects: setInWorkingProjects,
       certificates: setCertificates,
+      warnings: setWarnings,
       messages: setMessages,
     };
 
@@ -264,6 +268,9 @@ const ContextProvider = ({ children }) => {
       certificates,
       setCertificates,
 
+      warnings,
+      setWarnings,
+
       messages,
       setMessages,
 
@@ -283,6 +290,7 @@ const ContextProvider = ({ children }) => {
       portfolioSections,
       inWorkingProjects,
       certificates,
+      warnings,
       messages,
       loading,
       refreshing,
